@@ -373,8 +373,8 @@
     "enter_ferry": {
       "phrases": {
         "0": "Tome el ferri.",
-        "1": "Tome la <STREET_NAMES>.",
-        "2": "Tome la <STREET_NAMES> <FERRY_LABEL>.",
+        "1": "Tome el <STREET_NAMES>.",
+        "2": "Tome el <FERRY_LABEL> <STREET_NAMES>.",
         "3": "Tome el ferri en dirección a <TOWARD_SIGN>."
       },
       "empty_street_name_labels": [
@@ -386,16 +386,16 @@
         "el puente",
         "el túnel"
       ],
-      "ferry_label": "Ferri",
+      "ferry_label": "ferri",
       "example_phrases": {
         "0": [
           "Take the Ferry."
         ],
         "1": [
-          "Take the Millersburg Ferry."
+          "Tome el Millersburg Ferry."
         ],
         "2": [
-          "Take the Bridgeport - Port Jefferson Ferry."
+          "Tome el ferri Bridgeport - Port Jefferson."
         ],
         "3": [
           "Take the ferry toward Cape May."
@@ -405,8 +405,8 @@
     "enter_ferry_verbal": {
       "phrases": {
         "0": "Tome el ferri.",
-        "1": "Tome la <STREET_NAMES>.",
-        "2": "Tome la <STREET_NAMES> <FERRY_LABEL>.",
+        "1": "Tome el <STREET_NAMES>.",
+        "2": "Tome el <FERRY_LABEL> <STREET_NAMES>.",
         "3": "Tome el ferri en dirección a <TOWARD_SIGN>."
       },
       "empty_street_name_labels": [
@@ -418,16 +418,16 @@
         "el puente",
         "el túnel"
       ],
-      "ferry_label": "Ferri",
+      "ferry_label": "ferri",
       "example_phrases": {
         "0": [
           "Take the Ferry."
         ],
         "1": [
-          "Take the Millersburg Ferry."
+          "Tome el Millersburg Ferry."
         ],
         "2": [
-          "Take the Bridgeport - Port Jefferson Ferry."
+          "Tome el ferri Bridgeport - Port Jefferson."
         ],
         "3": [
           "Take the ferry toward Cape May."
@@ -437,33 +437,33 @@
     "enter_roundabout": {
       "phrases": {
         "0": "Haga la rotonda.",
-        "1": "Haga la rotonda y tome la salida <ORDINAL_VALUE>.",
-        "2": "Haga la rotonda y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "3": "Haga la rotonda y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "4": "Haga la rotonda y tome la salida <ORDINAL_VALUE> en dirección a <TOWARD_SIGN>.",
+        "1": "Haga la rotonda y tome la <ORDINAL_VALUE> salida.",
+        "2": "Haga la rotonda y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "3": "Haga la rotonda y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "4": "Haga la rotonda y tome la <ORDINAL_VALUE> salida en dirección a <TOWARD_SIGN>.",
         "5": "Haga la rotonda y tome la salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "6": "Haga la rotonda y tome la salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "7": "Haga la rotonda y tome la salida en dirección a <TOWARD_SIGN>.",
         "8": "Incorpórese a <STREET_NAMES>",
-        "9": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE>.",
-        "10": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "11": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "12": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> en dirección a <TOWARD_SIGN>.",
+        "9": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida.",
+        "10": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "11": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "12": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida en dirección a <TOWARD_SIGN>.",
         "13": "Incorpórese a <STREET_NAMES> y tome la salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "14": "Incorpórese a <STREET_NAMES> y tome la salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>. Continúe en <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "15": "Incorpórese a <STREET_NAMES> y tome la salida en dirección a <TOWARD_SIGN>."
       },
       "ordinal_values": [
-        "1.º",
-        "2.º",
-        "3.º",
-        "4.º",
-        "5.º",
-        "6.º",
-        "7.º",
-        "8.º",
-        "9.º",
-        "10.º"
+        "primera",
+        "segunda",
+        "tercera",
+        "cuarta",
+        "quinta",
+        "sexta",
+        "séptima",
+        "octava",
+        "novena",
+        "décima"
       ],
       "empty_street_name_labels": [
         "la calzada",
@@ -479,25 +479,25 @@
           "Enter the roundabout."
         ],
         "1": [
-          "Enter the roundabout and take the 1st exit.",
-          "Enter the roundabout and take the 2nd exit.",
-          "Enter the roundabout and take the 3rd exit.",
-          "Enter the roundabout and take the 4th exit.",
-          "Enter the roundabout and take the 5th exit.",
-          "Enter the roundabout and take the 6th exit.",
-          "Enter the roundabout and take the 7th exit.",
-          "Enter the roundabout and take the 8th exit.",
-          "Enter the roundabout and take the 9th exit.",
-          "Enter the roundabout and take the 10th exit."
+          "Haga la rotonda y tome la primera salida.",
+          "Haga la rotonda y tome la segunda salida.",
+          "Haga la rotonda y tome la tercera salida.",
+          "Haga la rotonda y tome la cuarta salida.",
+          "Haga la rotonda y tome la quinta salida.",
+          "Haga la rotonda y tome la sexta salida.",
+          "Haga la rotonda y tome la séptima salida.",
+          "Haga la rotonda y tome la octava salida.",
+          "Haga la rotonda y tome la novena salida.",
+          "Haga la rotonda y tome la décima salida."
         ],
         "2": [
-          "Enter the roundabout and take the 3rd exit onto Main Street."
+          "Haga la rotonda y tome la tercera salida hacia Main Street."
         ],
         "3": [
-          "Enter the roundabout and take the 3rd exit onto US 322/Main Street. Continue on US 322."
+          "Haga la rotonda y tome la tercera salida hacia US 322/Main Street. Continúe en US 322."
         ],
         "4": [
-          "Enter the roundabout and take the 3rd exit toward Baltimore."
+          "Haga la rotonda y tome la tercera salida en dirección a Baltimore."
         ],
         "5": [
           "Enter the roundabout and take the exit onto Main Street."
@@ -512,16 +512,16 @@
           "Enter Dupont Circle."
         ],
         "9": [
-          "Enter Dupont Circle and take the 1st exit."
+          "Incorpórese a Dupont Circle y tome la primera salida."
         ],
         "10": [
-          "Enter Dupont Circle and take the 3rd exit onto Main Street."
+          "Incorpórese a Dupont Circle y tome la tercera salida hacia Main Street."
         ],
         "11": [
-          "Enter Dupont Circle and take the 3rd exit onto US 322/Main Street. Continue on US 322."
+          "Incorpórese a Dupont Circle y tome la tercera salida hacia US 322/Main Street. Continúe en US 322."
         ],
         "12": [
-          "Enter Dupont Circle and take the 3rd exit toward Baltimore."
+          "Incorpórese a Dupont Circle y tome la tercera salida en dirección a Baltimore."
         ],
         "13": [
           "Enter Dupont Circle and take the exit onto Main Street."
@@ -537,33 +537,33 @@
     "enter_roundabout_verbal": {
       "phrases": {
         "0": "Haga la rotonda.",
-        "1": "Haga la rotonda y tome la salida <ORDINAL_VALUE>.",
-        "2": "Haga la rotonda y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "3": "Haga la rotonda y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
-        "4": "Haga la rotonda y tome la salida <ORDINAL_VALUE> en dirección a <TOWARD_SIGN>.",
+        "1": "Haga la rotonda y tome la <ORDINAL_VALUE> salida.",
+        "2": "Haga la rotonda y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "3": "Haga la rotonda y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
+        "4": "Haga la rotonda y tome la <ORDINAL_VALUE> salida en dirección a <TOWARD_SIGN>.",
         "5": "Haga la rotonda y tome la salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "6": "Haga la rotonda y tome la salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
         "7": "Haga la rotonda y tome la salida en dirección a <TOWARD_SIGN>.",
         "8": "Incorpórese a <STREET_NAMES>",
-        "9": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE>.",
-        "10": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
-        "11": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
-        "12": "Incorpórese a <STREET_NAMES> y tome la salida <ORDINAL_VALUE> en dirección a <TOWARD_SIGN>.",
+        "9": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida.",
+        "10": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
+        "11": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
+        "12": "Incorpórese a <STREET_NAMES> y tome la <ORDINAL_VALUE> salida en dirección a <TOWARD_SIGN>.",
         "13": "Incorpórese a <STREET_NAMES> y tome la salida hacia <ROUNDABOUT_EXIT_STREET_NAMES>.",
         "14": "Incorpórese a <STREET_NAMES> y tome la salida hacia <ROUNDABOUT_EXIT_BEGIN_STREET_NAMES>.",
         "15": "Incorpórese a <STREET_NAMES> y tome la salida en dirección a <TOWARD_SIGN>."
       },
       "ordinal_values": [
-        "1.º",
-        "2.º",
-        "3.º",
-        "4.º",
-        "5.º",
-        "6.º",
-        "7.º",
-        "8.º",
-        "9.º",
-        "10.º"
+        "primera",
+        "segunda",
+        "tercera",
+        "cuarta",
+        "quinta",
+        "sexta",
+        "séptima",
+        "octava",
+        "novena",
+        "décima"
       ],
       "empty_street_name_labels": [
         "la calzada",
@@ -579,25 +579,25 @@
           "Enter the roundabout."
         ],
         "1": [
-          "Enter the roundabout and take the 1st exit.",
-          "Enter the roundabout and take the 2nd exit.",
-          "Enter the roundabout and take the 3rd exit.",
-          "Enter the roundabout and take the 4th exit.",
-          "Enter the roundabout and take the 5th exit.",
-          "Enter the roundabout and take the 6th exit.",
-          "Enter the roundabout and take the 7th exit.",
-          "Enter the roundabout and take the 8th exit.",
-          "Enter the roundabout and take the 9th exit.",
-          "Enter the roundabout and take the 10th exit."
+          "Haga la rotonda y tome la primera salida.",
+          "Haga la rotonda y tome la segunda salida.",
+          "Haga la rotonda y tome la tercera salida.",
+          "Haga la rotonda y tome la cuarta salida.",
+          "Haga la rotonda y tome la quinta salida.",
+          "Haga la rotonda y tome la sexta salida.",
+          "Haga la rotonda y tome la séptima salida.",
+          "Haga la rotonda y tome la octava salida.",
+          "Haga la rotonda y tome la novena salida.",
+          "Haga la rotonda y tome la décima salida."
         ],
         "2": [
-          "Enter the roundabout and take the 3rd exit onto Main Street."
+          "Haga la rotonda y tome la tercera salida hacia Main Street."
         ],
         "3": [
-          "Enter the roundabout and take the 3rd exit onto U.S. 3 22/Main Street."
+          "Haga la rotonda y tome la tercera salida hacia U.S. 3 22/Main Street."
         ],
         "4": [
-          "Enter the roundabout and take the 3rd exit toward Baltimore."
+          "Haga la rotonda y tome la tercera salida en dirección a Baltimore."
         ],
         "5": [
           "Enter the roundabout and take the exit onto Main Street."
@@ -612,16 +612,16 @@
           "Enter Dupont Circle."
         ],
         "9": [
-          "Enter Dupont Circle and take the 1st exit."
+          "Incorpórese a Dupont Circle y tome la primera salida."
         ],
         "10": [
-          "Enter Dupont Circle and take the 3rd exit onto Main Street."
+          "Incorpórese a Dupont Circle y tome la tercera salida hacia Main Street."
         ],
         "11": [
-          "Enter Dupont Circle and take the 3rd exit onto U.S. 3 22/Main Street."
+          "Incorpórese a Dupont Circle y tome la tercera salida hacia U.S. 3 22/Main Street."
         ],
         "12": [
-          "Enter Dupont Circle and take the 3rd exit toward Baltimore."
+          "Incorpórese a Dupont Circle y tome la tercera salida en dirección a Baltimore."
         ],
         "13": [
           "Enter Dupont Circle and take the exit onto Main Street."
@@ -2254,7 +2254,7 @@
     "pass": {
       "phrases": {
         "0": "Pase <OBJECT_LABEL>.",
-        "1": "Pass traffic signals on <OBJECT_LABEL>."
+        "1": "Pase los semáforos en <OBJECT_LABEL>."
       },
       "object_labels": [
         "la cancela",
@@ -2311,11 +2311,11 @@
     },
     "level_change": {
       "phrases": {
-        "0": "Continue to <LEVEL>."
+        "0": "Continúe hasta el nivel <LEVEL>."
       },
       "example_phrases": {
         "0": [
-          "Continue to Level 2."
+          "Continúe hasta el nivel 2."
         ]
       }
     },
@@ -2361,11 +2361,11 @@
     },
     "park_vehicle": {
       "phrases": {
-        "0": "Park your vehicle"
+        "0": "Aparque su vehículo"
       },
       "example_phrases": {
         "0": [
-          "Park your vehicle."
+          "Aparque su vehículo."
         ]
       }
     }

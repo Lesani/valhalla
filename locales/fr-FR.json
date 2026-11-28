@@ -454,16 +454,16 @@
         "15": "Entrez dans <STREET_NAMES> et prenez la sortie vers <TOWARD_SIGN>."
       },
       "ordinal_values": [
-        "1er",
-        "2e",
-        "3ème",
-        "4ème",
-        "5ème",
-        "6ème",
-        "7ème",
-        "8ème",
-        "9ème",
-        "10ème"
+        "première",
+        "deuxième",
+        "troisième",
+        "quatrième",
+        "cinquième",
+        "sixième",
+        "septième",
+        "huitième",
+        "neuvième",
+        "dixième"
       ],
       "empty_street_name_labels": [
         "l'allée",
@@ -479,25 +479,25 @@
           "Entrez dans le rond-point."
         ],
         "1": [
-          "Entrez dans le rond-point et prenez la 1er sortie.",
-          "Entrez dans le rond-point et prenez la 2nd sortie.",
-          "Entrez dans le rond-point et prenez la 3ème sortie.",
-          "Entrez dans le rond-point et prenez la 4ème sortie.",
-          "Entrez dans le rond-point et prenez la 5ème sortie.",
-          "Entrez dans le rond-point et prenez la 6ème sortie.",
-          "Entrez dans le rond-point et prenez la 7ème sortie.",
-          "Entrez dans le rond-point et prenez la 8ème sortie.",
-          "Entrez dans le rond-point et prenez la 9ème sortie.",
-          "Entrez dans le rond-point et prenez la 10ème sortie."
+          "Entrez dans le rond-point et prenez la première sortie.",
+          "Entrez dans le rond-point et prenez la deuxième sortie.",
+          "Entrez dans le rond-point et prenez la troisième sortie.",
+          "Entrez dans le rond-point et prenez la quatrième sortie.",
+          "Entrez dans le rond-point et prenez la cinquième sortie.",
+          "Entrez dans le rond-point et prenez la sixième sortie.",
+          "Entrez dans le rond-point et prenez la septième sortie.",
+          "Entrez dans le rond-point et prenez la huitième sortie.",
+          "Entrez dans le rond-point et prenez la neuvième sortie.",
+          "Entrez dans le rond-point et prenez la dixième sortie."
         ],
         "2": [
-          "Enter the roundabout and take the 3rd exit onto Main Street."
+          "Entrez dans le rond-point et prenez la troisième sortie dans Main Street."
         ],
         "3": [
-          "Enter the roundabout and take the 3rd exit onto US 322/Main Street. Continue on US 322."
+          "Entrez dans le rond-point et prenez la troisième sortie dans US 322/Main Street. Continuez sur US 322."
         ],
         "4": [
-          "Enter the roundabout and take the 3rd exit toward Baltimore."
+          "Entrez dans le rond-point et prenez la troisième sortie vers Baltimore."
         ],
         "5": [
           "Enter the roundabout and take the exit onto Main Street."
@@ -512,16 +512,16 @@
           "Enter Dupont Circle."
         ],
         "9": [
-          "Enter Dupont Circle and take the 1st exit."
+          "Entrez dans Dupont Circle et prenez la première sortie."
         ],
         "10": [
-          "Enter Dupont Circle and take the 3rd exit onto Main Street."
+          "Entrez dans Dupont Circle et prenez la troisième sortie dans Main Street."
         ],
         "11": [
-          "Enter Dupont Circle and take the 3rd exit onto US 322/Main Street. Continue on US 322."
+          "Entrez dans Dupont Circle et prenez la troisième sortie dans US 322/Main Street. Continuez sur US 322."
         ],
         "12": [
-          "Enter Dupont Circle and take the 3rd exit toward Baltimore."
+          "Entrez dans Dupont Circle et prenez la troisième sortie vers Baltimore."
         ],
         "13": [
           "Enter Dupont Circle and take the exit onto Main Street."
@@ -554,16 +554,16 @@
         "15": "Entrez dans <STREET_NAMES> et prenez la sortie vers <TOWARD_SIGN>."
       },
       "ordinal_values": [
-        "1er",
-        "2e",
-        "3ème",
-        "4ème",
-        "5ème",
-        "6ème",
-        "7ème",
-        "8ème",
-        "9ème",
-        "10ème"
+        "première",
+        "deuxième",
+        "troisième",
+        "quatrième",
+        "cinquième",
+        "sixième",
+        "septième",
+        "huitième",
+        "neuvième",
+        "dixième"
       ],
       "empty_street_name_labels": [
         "l'allée",
@@ -579,25 +579,25 @@
           "Entrez dans le rond-point."
         ],
         "1": [
-          "Entrez dans le rond-point et prenez la 1st sortie.",
-          "Entrez dans le rond-point et prenez la 2nd sortie.",
-          "Entrez dans le rond-point et prenez la 3ème sortie.",
-          "Entrez dans le rond-point et prenez la 4ème sortie.",
-          "Entrez dans le rond-point et prenez la 5ème sortie.",
-          "Entrez dans le rond-point et prenez la 6ème sortie.",
-          "Entrez dans le rond-point et prenez la 7ème sortie.",
-          "Entrez dans le rond-point et prenez la 8ème sortie.",
-          "Entrez dans le rond-point et prenez la 9ème sortie.",
-          "Entrez dans le rond-point et prenez la 10ème sortie."
+          "Entrez dans le rond-point et prenez la première sortie.",
+          "Entrez dans le rond-point et prenez la deuxième sortie.",
+          "Entrez dans le rond-point et prenez la troisième sortie.",
+          "Entrez dans le rond-point et prenez la quatrième sortie.",
+          "Entrez dans le rond-point et prenez la cinquième sortie.",
+          "Entrez dans le rond-point et prenez la sixième sortie.",
+          "Entrez dans le rond-point et prenez la septième sortie.",
+          "Entrez dans le rond-point et prenez la huitième sortie.",
+          "Entrez dans le rond-point et prenez la neuvième sortie.",
+          "Entrez dans le rond-point et prenez la dixième sortie."
         ],
         "2": [
-          "Enter the roundabout and take the 3rd exit onto Main Street."
+          "Entrez dans le rond-point et prenez la troisième sortie dans Main Street."
         ],
         "3": [
-          "Enter the roundabout and take the 3rd exit onto U.S. 3 22/Main Street."
+          "Entrez dans le rond-point et prenez la troisième sortie dans U.S. 3 22/Main Street."
         ],
         "4": [
-          "Enter the roundabout and take the 3rd exit toward Baltimore."
+          "Entrez dans le rond-point et prenez la troisième sortie vers Baltimore."
         ],
         "5": [
           "Enter the roundabout and take the exit onto Main Street."
@@ -612,16 +612,16 @@
           "Enter Dupont Circle."
         ],
         "9": [
-          "Enter Dupont Circle and take the 1st exit."
+          "Entrez dans Dupont Circle et prenez la première sortie."
         ],
         "10": [
-          "Enter Dupont Circle and take the 3rd exit onto Main Street."
+          "Entrez dans Dupont Circle et prenez la troisième sortie dans Main Street."
         ],
         "11": [
-          "Enter Dupont Circle and take the 3rd exit onto U.S. 3 22/Main Street."
+          "Entrez dans Dupont Circle et prenez la troisième sortie dans U.S. 3 22/Main Street."
         ],
         "12": [
-          "Enter Dupont Circle and take the 3rd exit toward Baltimore."
+          "Entrez dans Dupont Circle et prenez la troisième sortie vers Baltimore."
         ],
         "13": [
           "Enter Dupont Circle and take the exit onto Main Street."
@@ -1128,22 +1128,22 @@
       ],
       "example_phrases": {
         "0": [
-          "Rejoignez."
+          "Insérez-vous."
         ],
         "1": [
-          "Rejoignez à gauche."
+          "Insérez-vous à gauche."
         ],
         "2": [
-          "Rejoignez I 76 West/Pennsylvania Turnpike."
+          "Insérez-vous sur I 76 West/Pennsylvania Turnpike."
         ],
         "3": [
-          "Rejoignez à droite I 83 South."
+          "Insérez-vous à droite sur I 83 South."
         ],
         "4": [
-          "Merge toward Baltimore."
+          "Insérez-vous vers Baltimore."
         ],
         "5": [
-          "Merge right toward Baltimore."
+          "Insérez-vous à droite vers Baltimore."
         ]
       }
     },
@@ -1171,22 +1171,22 @@
       ],
       "example_phrases": {
         "0": [
-          "Merge."
+          "Insérez-vous."
         ],
         "1": [
-          "Rejoignez à gauche."
+          "Insérez-vous à gauche."
         ],
         "2": [
-          "Rejoignez I 76 West/Pennsylvania Turnpike."
+          "Insérez-vous sur I 76 West/Pennsylvania Turnpike."
         ],
         "3": [
-          "Rejoignez à droite I 83 South."
+          "Insérez-vous à droite sur I 83 South."
         ],
         "4": [
-          "Merge toward Baltimore."
+          "Insérez-vous vers Baltimore."
         ],
         "5": [
-          "Merge right toward Baltimore."
+          "Insérez-vous à droite vers Baltimore."
         ]
       }
     },
@@ -1442,12 +1442,12 @@
     },
     "sharp": {
       "phrases": {
-        "0": "Tournez tout de suite à <RELATIVE_DIRECTION>.",
-        "1": "Tournez tout de suite à <RELATIVE_DIRECTION> dans <STREET_NAMES>.",
-        "2": "Tournez tout de suite à <RELATIVE_DIRECTION> dans <BEGIN_STREET_NAMES>. Continuez sur <STREET_NAMES>.",
-        "3": "Tournez tout de suite à <RELATIVE_DIRECTION> pour rester sur <STREET_NAMES>.",
-        "4": "Tournez tout de suite à <RELATIVE_DIRECTION> à <JUNCTION_NAME>.",
-        "5": "Tournez tout de suite à <RELATIVE_DIRECTION> vers <TOWARD_SIGN>."
+        "0": "Tournez franchement à <RELATIVE_DIRECTION>.",
+        "1": "Tournez franchement à <RELATIVE_DIRECTION> dans <STREET_NAMES>.",
+        "2": "Tournez franchement à <RELATIVE_DIRECTION> dans <BEGIN_STREET_NAMES>. Continuez sur <STREET_NAMES>.",
+        "3": "Tournez franchement à <RELATIVE_DIRECTION> pour rester sur <STREET_NAMES>.",
+        "4": "Tournez franchement à <RELATIVE_DIRECTION> à <JUNCTION_NAME>.",
+        "5": "Tournez franchement à <RELATIVE_DIRECTION> vers <TOWARD_SIGN>."
       },
       "empty_street_name_labels": [
         "l'allée",
@@ -1464,33 +1464,33 @@
       ],
       "example_phrases": {
         "0": [
-          "Tournez tout de suite à gauche."
+          "Tournez franchement à gauche."
         ],
         "1": [
-          "Tournez tout de suite à droite dans Flatbush Avenue."
+          "Tournez franchement à droite dans Flatbush Avenue."
         ],
         "2": [
-          "Tournez tout de suite à gauche dans North Bond Street/US 1 Business/MD 924. Continuez sur MD 924."
+          "Tournez franchement à gauche dans North Bond Street/US 1 Business/MD 924. Continuez sur MD 924."
         ],
         "3": [
-          "Tournez tout de suite à droite pour rester sur Sunstone Drive."
+          "Tournez franchement à droite pour rester sur Sunstone Drive."
         ],
         "4": [
-          "Tournez tout de suite à droite à Mannenbashi East."
+          "Tournez franchement à droite à Mannenbashi East."
         ],
         "5": [
-          "Tournez tout de suite à gauche vers Baltimore."
+          "Tournez franchement à gauche vers Baltimore."
         ]
       }
     },
     "sharp_verbal": {
       "phrases": {
-        "0": "Tournez tout de suite à <RELATIVE_DIRECTION>.",
-        "1": "Tournez tout de suite à <RELATIVE_DIRECTION> dans <STREET_NAMES>.",
-        "2": "Tournez tout de suite à <RELATIVE_DIRECTION> dans <BEGIN_STREET_NAMES>.",
-        "3": "Tournez tout de suite à <RELATIVE_DIRECTION> pour rester sur <STREET_NAMES>.",
-        "4": "Tournez tout de suite à <RELATIVE_DIRECTION> à <JUNCTION_NAME>.",
-        "5": "Tournez tout de suite à <RELATIVE_DIRECTION> vers <TOWARD_SIGN>."
+        "0": "Tournez franchement à <RELATIVE_DIRECTION>.",
+        "1": "Tournez franchement à <RELATIVE_DIRECTION> dans <STREET_NAMES>.",
+        "2": "Tournez franchement à <RELATIVE_DIRECTION> dans <BEGIN_STREET_NAMES>.",
+        "3": "Tournez franchement à <RELATIVE_DIRECTION> pour rester sur <STREET_NAMES>.",
+        "4": "Tournez franchement à <RELATIVE_DIRECTION> à <JUNCTION_NAME>.",
+        "5": "Tournez franchement à <RELATIVE_DIRECTION> vers <TOWARD_SIGN>."
       },
       "empty_street_name_labels": [
         "l'allée",
@@ -1507,22 +1507,22 @@
       ],
       "example_phrases": {
         "0": [
-          "Tournez tout de suite à gauche."
+          "Tournez franchement à gauche."
         ],
         "1": [
-          "Tournez à tout de suite à droite dans Flatbush Avenue."
+          "Tournez franchement à droite dans Flatbush Avenue."
         ],
         "2": [
-          "Tournez à tout de suite à gauche dans North Bond Street, U.S. 1 Business."
+          "Tournez franchement à gauche dans North Bond Street, U.S. 1 Business."
         ],
         "3": [
-          "Tournez à tout de suite à droite pour rester sur Sunstone Drive."
+          "Tournez franchement à droite pour rester sur Sunstone Drive."
         ],
         "4": [
-          "Tournez tout de suite à droite à Mannenbashi East."
+          "Tournez franchement à droite à Mannenbashi East."
         ],
         "5": [
-          "Tournez tout de suite à gauche vers Baltimore."
+          "Tournez franchement à gauche vers Baltimore."
         ]
       }
     },
@@ -2150,7 +2150,7 @@
     },
     "uturn_verbal": {
       "phrases": {
-        "0": "Faites demi-tour à <RELATIVE_DIRECTION> un demi-tour.",
+        "0": "Faites demi-tour à <RELATIVE_DIRECTION>.",
         "1": "Faites demi-tour à <RELATIVE_DIRECTION> dans <STREET_NAMES>.",
         "2": "Faites demi-tour à <RELATIVE_DIRECTION> pour rester sur <STREET_NAMES>.",
         "3": "Faites demi-tour à <RELATIVE_DIRECTION> à <CROSS_STREET_NAMES>.",
@@ -2174,7 +2174,7 @@
       ],
       "example_phrases": {
         "0": [
-          "Faites demi-tour à gauche un demi-tour."
+          "Faites demi-tour à gauche."
         ],
         "1": [
           "Faites demi-tour à droite dans Bunker Hill Road."
@@ -2253,8 +2253,8 @@
     },
     "pass": {
       "phrases": {
-        "0": "Pass <OBJECT_LABEL>.",
-        "1": "Pass traffic signals on <OBJECT_LABEL>."
+        "0": "Passez <OBJECT_LABEL>.",
+        "1": "Passez les feux de signalisation à <OBJECT_LABEL>."
       },
       "object_labels": [
         "the gate",
@@ -2263,7 +2263,7 @@
       ],
       "example_phrases": {
         "0": [
-          "Pass the gate."
+          "Passez le portail."
         ]
       }
     },
@@ -2361,11 +2361,11 @@
     },
     "park_vehicle": {
       "phrases": {
-        "0": "Park your vehicle"
+        "0": "Garez votre véhicule"
       },
       "example_phrases": {
         "0": [
-          "Park your vehicle."
+          "Garez votre véhicule."
         ]
       }
     }
