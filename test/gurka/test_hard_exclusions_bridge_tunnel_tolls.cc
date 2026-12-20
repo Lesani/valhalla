@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include <sstream>
+
 using namespace valhalla;
 
 namespace {
@@ -147,3 +149,66 @@ INSTANTIATE_TEST_SUITE_P(ExcludePropsTest, ExclusionTest, ::testing::ValuesIn([]
                            }
                            return values;
                          }()));
+
+TEST(MotorcycleMotorwayExclusions, PaidAndAllMotorwaysAreDistinctStrictExclusions) {
+  const auto layout = gurka::detail::map_to_coordinates(R"(
+A---B----P----Q----C---D
+    |             |
+    |             |
+    |             |
+    E-------------F
+
+G-----H-------J-----K
+
+L-----M-------N-----O
+
+R---S==========T---U
+)", 250.);
+  const auto map = gurka::buildtiles(
+      layout,
+      {{"AB", {{"highway", "primary"}}},
+       {"BPQC", {{"highway", "motorway"}, {"toll", "yes"}, {"oneway", "no"}}},
+       {"CD", {{"highway", "primary"}}},
+       {"BE", {{"highway", "primary"}}},
+       {"EF", {{"highway", "primary"}, {"toll", "yes"}}},
+       {"FC", {{"highway", "primary"}}},
+       {"GHJK", {{"highway", "motorway"}, {"oneway", "no"}}},
+       {"LMNO", {{"highway", "motorway"}, {"toll:motorcycle", "yes"}, {"oneway", "no"}}},
+       {"RS", {{"highway", "primary"}}},
+       {"ST", {{"highway", "motorway"}, {"toll", "yes"}, {"oneway", "no"}}},
+       {"TU", {{"highway", "primary"}}}},
+      {}, {}, "test/data/motorcycle_motorway_exclusions");
+  for (const std::string costing : {"motorcycle", "motorcycle_curvy"}) {
+    auto with_hard_ban = [&](const std::vector<std::string>& points, const std::string& flag) {
+      const auto from = map.nodes.at(points[0]);
+      const auto to = map.nodes.at(points[1]);
+      std::ostringstream json;
+      json << R"({"locations":[{"lat":)" << from.lat() << R"(,"lon":)" << from.lng()
+           << R"(,"search_cutoff":40},{"lat":)" << to.lat() << R"(,"lon":)" << to.lng()
+           << R"(,"search_cutoff":40}],"costing":")" << costing
+           << R"(","costing_options":{")" << costing << R"(":{")" << flag
+           << R"(":true,"city_fastest":true,"city_use_highways":1.0,"city_use_tolls":1.0}}})";
+      return gurka::do_action(Options::route, map, json.str());
+    };
+    const auto legal = with_hard_ban({"A", "D"}, "exclude_paid_motorways");
+    gurka::assert::raw::expect_path(legal, {"AB", "BE", "EF", "FC", "CD"});
+    if (costing == "motorcycle") {
+      const auto shortest = with_hard_ban({"A", "D"}, "shortest");
+      gurka::assert::raw::expect_path(shortest, {"AB", "BPQC", "CD"});
+      EXPECT_GT(legal.directions().routes(0).legs(0).summary().length(),
+                1.30 * shortest.directions().routes(0).legs(0).summary().length());
+      gurka::assert::raw::expect_path(with_hard_ban({"R", "U"}, "shortest"), {"RS", "ST", "TU"});
+    }
+    EXPECT_THROW(with_hard_ban({"R", "U"}, "exclude_paid_motorways"), valhalla_exception_t);
+    gurka::assert::raw::expect_path(with_hard_ban({"D", "A"}, "exclude_paid_motorways"),
+                                   {"CD", "FC", "EF", "BE", "AB"});
+    EXPECT_THROW(with_hard_ban({"P", "D"}, "exclude_paid_motorways"), valhalla_exception_t);
+    EXPECT_THROW(with_hard_ban({"A", "Q"}, "exclude_paid_motorways"), valhalla_exception_t);
+    gurka::assert::raw::expect_path(with_hard_ban({"H", "J"}, "exclude_paid_motorways"), {"GHJK"});
+    EXPECT_THROW(with_hard_ban({"H", "J"}, "exclude_motorways"), valhalla_exception_t);
+    // Existing tiles don't encode motorcycle-specific toll tags. This is
+    // deliberately not evidence of fee coverage beyond the generic bit.
+    gurka::assert::raw::expect_path(with_hard_ban({"M", "N"}, "exclude_paid_motorways"), {"LMNO"});
+    EXPECT_THROW(with_hard_ban({"M", "N"}, "exclude_motorways"), valhalla_exception_t);
+  }
+}

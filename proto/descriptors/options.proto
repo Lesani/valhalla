@@ -452,6 +452,10 @@ message Costing {
     oneof has_max_roughness {
       uint32 max_roughness = 121;
     }
+
+    // Motorcycle access restrictions, never lifted by city preferences.
+    bool exclude_motorways = 122;
+    bool exclude_paid_motorways = 123; // only the graph's mapped toll bit
   }
 
   oneof has_options {

@@ -195,6 +195,15 @@ Cost FerryTransitionCost(float use_ferry, float ferry_cost) {
   return {ferry_cost + penalty, ferry_cost};
 }
 
+void ParseMotorwayExclusions(const rapidjson::Value& json, Costing::Options* co) {
+  if (auto v = rapidjson::get_optional<bool>(json, "/exclude_motorways")) {
+    co->set_exclude_motorways(*v);
+  }
+  if (auto v = rapidjson::get_optional<bool>(json, "/exclude_paid_motorways")) {
+    co->set_exclude_paid_motorways(*v);
+  }
+}
+
 // City settings (patch 0025, Vamoto #193), parsed for motorcycle and
 // motorcycle_curvy. PRESENCE matters (any city_use_* present activates the
 // in-city set), so get_optional + clamp -- never JSON_PBF_RANGED_DEFAULT,
@@ -478,9 +487,20 @@ public:
                uint16_t disallow_mask = kDisallowNone) const override {
     bool allow_closures = (!filter_closures_ && !(disallow_mask & kDisallowClosure)) ||
                           !(flow_mask_ & kCurrentFlowMask);
-    return DynamicCost::Allowed(edge, tile, disallow_mask) && !edge->bss_connection() &&
-           (allow_closures || !tile->IsClosed(edge));
+    return !MotorwayExcluded(edge) && DynamicCost::Allowed(edge, tile, disallow_mask) &&
+           !edge->bss_connection() && (allow_closures || !tile->IsClosed(edge));
   }
+private:
+  // Check the edge itself, not just an entry transition: neither endpoint
+  // correlation nor a reverse expansion may use an excluded motorway.
+  bool MotorwayExcluded(const DirectedEdge* edge) const {
+    return (exclude_all_motorways_ || exclude_paid_motorways_) &&
+           edge->classification() == baldr::RoadClass::kMotorway &&
+           (exclude_all_motorways_ || edge->toll());
+  }
+  bool exclude_all_motorways_;
+  bool exclude_paid_motorways_;
+
   // Hidden in source file so we don't need it to be protected
   // We expose it within the source file for testing purposes
 public:
@@ -547,6 +567,8 @@ MotorcycleCost::MotorcycleCost(const Costing& costing)
 
   // Get the base costs
   get_base_costs(costing);
+  exclude_all_motorways_ = costing_options.exclude_motorways();
+  exclude_paid_motorways_ = costing_options.exclude_paid_motorways();
 
   // Preference to use highways, tolls and trails (each a value from 0 to 1).
   highway_factor_ = HighwayFactor(costing_options.use_highways());
@@ -595,7 +617,8 @@ bool MotorcycleCost::Allowed(const baldr::DirectedEdge* edge,
                              uint8_t& destonly_access_restr_mask) const {
   // Check access, U-turn, and simple turn restriction.
   // Allow U-turns at dead-end nodes.
-  if (!IsAccessible(edge) || (!pred.deadend() && pred.opp_local_idx() == edge->localedgeidx()) ||
+  if (MotorwayExcluded(edge) || !IsAccessible(edge) ||
+      (!pred.deadend() && pred.opp_local_idx() == edge->localedgeidx()) ||
       ((pred.restrictions() & (1 << edge->localedgeidx())) && !ignore_turn_restrictions_) ||
       (edge->surface() > kMinimumMotorcycleSurface) || IsUserAvoidEdge(edgeid) ||
       (!allow_destination_only_ && !pred.destonly() && edge->destonly()) ||
@@ -620,7 +643,8 @@ bool MotorcycleCost::AllowedReverse(const baldr::DirectedEdge* edge,
                                     uint8_t& destonly_access_restr_mask) const {
   // Check access, U-turn, and simple turn restriction.
   // Allow U-turns at dead-end nodes.
-  if (!IsAccessible(opp_edge) || (!pred.deadend() && pred.opp_local_idx() == edge->localedgeidx()) ||
+  if (MotorwayExcluded(opp_edge) || !IsAccessible(opp_edge) ||
+      (!pred.deadend() && pred.opp_local_idx() == edge->localedgeidx()) ||
       ((opp_edge->restrictions() & (1 << pred.opp_local_idx())) && !ignore_turn_restrictions_) ||
       (opp_edge->surface() > kMinimumMotorcycleSurface) || IsUserAvoidEdge(opp_edgeid) ||
       (!allow_destination_only_ && !pred.destonly() && opp_edge->destonly()) ||
@@ -891,6 +915,7 @@ void ParseMotorcycleCostOptions(const rapidjson::Document& doc,
   ParsePreferredEdges(json, co);
   ParseLoopGuidance(json, co);
   ParseCityOptions(json, co);
+  ParseMotorwayExclusions(json, co);
 }
 
 cost_ptr_t CreateMotorcycleCost(const Costing& costing_options) {
@@ -1086,6 +1111,7 @@ void ParseMotorcycleCurvyCostOptions(const rapidjson::Document& doc,
                           warnings);
   ParsePreferredEdges(json, co);
   ParseCityOptions(json, co);
+  ParseMotorwayExclusions(json, co);
   ParseLoopGuidance(json, co);
 }
 
