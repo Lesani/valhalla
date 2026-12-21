@@ -621,6 +621,9 @@ std::pair<uint32_t, uint32_t> AddShortcutEdges(GraphReader& reader,
 
       // Make sure shortcut edge is not marked as internal edge
       newedge.set_internal(false);
+      // A shortcut can combine single-lane and wider roads. Final recosting
+      // recovers the constituent edges and applies their respective ETAs.
+      newedge.set_bidirectional_single_lane(false);
 
       // Set bridge / tunnel flags
       newedge.set_bridge(has_bridge);

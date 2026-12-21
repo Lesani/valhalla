@@ -1628,6 +1628,7 @@ struct graph_parser {
       way_.set_lanes(to_int(tag_.second));
       way_.set_tagged_lanes(true);
     };
+    tag_handlers_["single_lane"] = [this]() { way_.set_single_lane(tag_.second == "true"); };
     tag_handlers_["forward_lanes"] = [this]() {
       way_.set_forward_lanes(to_int(tag_.second));
       way_.set_forward_tagged_lanes(true);

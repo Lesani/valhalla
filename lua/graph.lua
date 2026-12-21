@@ -1795,6 +1795,8 @@ function filter_tags_generic(kv)
         kv["ref"] = kv["unsigned_ref"]
   end
 
+  -- Keep exact total lanes=1 separately from the normalized per-direction count.
+  kv["single_lane"] = (kv["lanes"] == "1") and "true" or nil
   lane_count = tonumber(numeric_prefix(kv["lanes"],false))
   if lane_count and lane_count > 15 then
     lane_count = nil

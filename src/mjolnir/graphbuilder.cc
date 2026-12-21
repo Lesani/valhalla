@@ -1135,6 +1135,12 @@ void BuildTileSet(const std::string& ways_file,
             }
           }
 
+          directededge.set_bidirectional_single_lane(
+              w.single_lane() && !w.oneway() && !w.oneway_reverse() && !w.roundabout() &&
+              !(w.forward_tagged_lanes() && w.backward_tagged_lanes() &&
+                w.forward_lanes() + w.backward_lanes() > 1) &&
+              (directededge.forwardaccess() & directededge.reverseaccess() & kMotorcycleAccess));
+
           // Add restrictions..For now only storing access restrictions for trucks
           // TODO - support more than one mode
           if (directededge.forwardaccess()) {

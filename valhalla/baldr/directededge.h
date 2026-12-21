@@ -411,6 +411,14 @@ public:
    */
   void set_stop_sign(const bool sign);
 
+  // Explicit total lanes=1 on a two-way road; directional lanecount is not evidence.
+  bool bidirectional_single_lane() const {
+    return bidirectional_single_lane_;
+  }
+  void set_bidirectional_single_lane(bool single_lane) {
+    bidirectional_single_lane_ = single_lane;
+  }
+
   /**
    * A yield/give way sign occurs at the end of this edge.
    * @return  Returns true if a yield/give way sign is present at the end of the
@@ -1259,7 +1267,7 @@ protected:
   uint64_t tunnel_ : 1;         // Is this edge part of a tunnel
   uint64_t bridge_ : 1;         // Is this edge part of a bridge?
   uint64_t traffic_signal_ : 1; // Traffic signal at end of the directed edge
-  uint64_t spare1_ : 1;         // Used to be "seasonal", was never used, can be reclaimed
+  uint64_t bidirectional_single_lane_ : 1; // Former zeroed spare bit; no change to tile layout.
   uint64_t deadend_ : 1;        // Leads to a dead-end (no other drivable roads) TODO
   uint64_t bss_connection_ : 1; // Does this lead to(come out from) a bike share station?
   uint64_t stop_sign_ : 1;      // Stop sign at end of the directed edge

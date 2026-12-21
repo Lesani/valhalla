@@ -37,6 +37,14 @@ constexpr float kDefaultUseTrails = 0.0f;   // Factor between 0 and 1
 // cost-shaping factors (surface/class/curve) are untouched, so route choice on
 // real roads is unchanged. Ferries are exempt (their speed is legitimately low).
 constexpr uint32_t kMotorcycleMinEtaSpeed = 25; // km/h
+constexpr uint32_t kSingleLaneMaxEtaSpeed = 55; // km/h; calibrated for minor paved roads
+
+bool UseSingleLaneEta(const baldr::DirectedEdge& edge) {
+  return edge.bidirectional_single_lane() && edge.use() == Use::kRoad &&
+         edge.classification() >= baldr::RoadClass::kSecondary &&
+         edge.classification() <= baldr::RoadClass::kUnclassified &&
+         edge.surface() <= Surface::kPavedRough;
+}
 
 constexpr Surface kMinimumMotorcycleSurface = Surface::kImpassable;
 
@@ -671,9 +679,22 @@ Cost MotorcycleCost::EdgeCost(const baldr::DirectedEdge* edge,
   auto final_speed = std::min(edge_speed, top_speed_);
 
   float sec = (edge->length() * kSpeedFactor[final_speed]);
+  // Use the narrow-road estimate only for elapsed time; preserve the weight
+  // used by both motorcycle costings. Do not apply the connector floor here.
+  const auto elapsed_seconds = [&](float usual_seconds) {
+    if (!UseSingleLaneEta(*edge)) {
+      return usual_seconds;
+    }
+    auto speed = std::min(final_speed, kSingleLaneMaxEtaSpeed);
+    const auto speed_limit = tile->edgeinfo(edge).speed_limit();
+    if (speed_limit > 0) {
+      speed = std::min<uint32_t>(speed, speed_limit);
+    }
+    return edge->length() * kSpeedFactor[speed];
+  };
 
   if (shortest_) {
-    return Cost(edge->length(), sec);
+    return Cost(edge->length(), elapsed_seconds(sec));
   }
 
   // Patch 0025: in-city edges cost with the in-city option set when one is
@@ -743,7 +764,7 @@ Cost MotorcycleCost::EdgeCost(const baldr::DirectedEdge* edge,
   // through base.cost exactly once (same rule as the trail factor above).
   factor *= LoopGuidanceFactor(edge, edgeid, tile);
 
-  return {sec * factor, sec};
+  return {sec * factor, elapsed_seconds(sec)};
 }
 
 // Returns the time (in seconds) to make the transition from the predecessor
