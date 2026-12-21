@@ -5240,6 +5240,9 @@ OSMData PBFGraphParser::ParseWays(const boost::property_tree::ptree& pt,
 
   // Return OSM data
   osmdata.initialized = true;
+  // Only the bundled transform is known to preserve original motorway_link
+  // and toll tagging. An external transform cannot inherit that guarantee.
+  osmdata.motorway_attribution = !input_files.empty() && !pt.get_optional<std::string>("graph_lua_name");
   return osmdata;
 }
 

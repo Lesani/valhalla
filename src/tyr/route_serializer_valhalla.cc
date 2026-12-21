@@ -833,6 +833,10 @@ std::string serialize(Api& api) {
     }
   }
 
+  const auto restrictions = api.info().motorway_restrictions_routed_v1();
+  if (restrictions != 0 && restrictions == api.info().motorway_restrictions_correlated_v1()) {
+    writer("motorway_restrictions_v1", static_cast<uint64_t>(restrictions));
+  }
   if (api.options().has_id_case()) {
     writer("id", api.options().id());
   }

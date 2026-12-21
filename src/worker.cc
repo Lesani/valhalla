@@ -1362,6 +1362,11 @@ std::string serialize_error(const valhalla_exception_t& exception, Api& request)
     json_error->emplace("status_code", static_cast<uint64_t>(exception.http_code));
     json_error->emplace("error", std::string(exception.message));
     json_error->emplace("error_code", static_cast<uint64_t>(exception.code));
+    const auto restrictions = request.info().motorway_restrictions_correlated_v1();
+    if (exception.code != 449 && restrictions != 0 && request.options().has_id_case()) {
+      json_error->emplace("motorway_restrictions_v1", static_cast<uint64_t>(restrictions));
+      json_error->emplace("id", request.options().id());
+    }
     // Patch 0050: the location (171) or failed pair (442, 447) the error belongs to.
     if (exception.location_index >= 0) {
       json_error->emplace("location_index", static_cast<uint64_t>(exception.location_index));

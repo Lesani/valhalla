@@ -153,10 +153,12 @@ void FormTilesInNewLevel(GraphReader& reader,
   std::hash<std::string> hasher;
   PointLL base_ll;
   GraphTileBuilder* tilebuilder = nullptr;
+  bool attributed = false;
   for (auto new_node = new_to_old.begin(); new_node != new_to_old.end(); new_node++) {
     // Get the node - check if a new tile
     GraphId nodea = (*new_node).first;
     if (nodea.tile_base() != tile_id) {
+      attributed = true;
       // Store the prior tile
       if (tilebuilder != nullptr) {
         tilebuilder->StoreTileData();
@@ -182,10 +184,15 @@ void FormTilesInNewLevel(GraphReader& reader,
     GraphId base_node = (*new_node).second;
     graph_tile_ptr tile = reader.GetGraphTile(base_node);
     if (tile == nullptr) {
+      attributed = false;
+      tilebuilder->header_builder().set_motorway_attribution(false);
       LOG_ERROR("Base tile is null? ");
       continue;
     }
 
+    // Derived tiles inherit provenance only from all their contributors.
+    attributed = attributed && tile->header()->has_motorway_attribution();
+    tilebuilder->header_builder().set_motorway_attribution(attributed);
     // Copy the data version & checksum
     tilebuilder->header_builder().set_dataset_id(tile->header()->dataset_id());
     tilebuilder->header_builder().set_checksum(tile->header()->checksum());

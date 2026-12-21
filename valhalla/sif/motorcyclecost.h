@@ -8,6 +8,20 @@
 namespace valhalla {
 namespace sif {
 
+// Bit 0: all motorways, bit 1: paid motorways, from the selected costing.
+inline uint32_t motorway_restrictions(const Options& options) {
+  const auto type = options.costing_type();
+  if (type != Costing::motorcycle && type != Costing::motorcycle_curvy) {
+    return 0;
+  }
+  const auto costing = options.costings().find(type);
+  if (costing == options.costings().end()) {
+    return 0;
+  }
+  const auto& flags = costing->second.options();
+  return (flags.exclude_motorways() ? 1 : 0) | (flags.exclude_paid_motorways() ? 2 : 0);
+}
+
 /**
  * Parses the motorcycle cost options from json and stores values in pbf.
  * @param doc The json request represented as a DOM tree.

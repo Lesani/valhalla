@@ -1,4 +1,5 @@
 #include "baldr/graphreader.h"
+#include "exceptions.h"
 #include "baldr/curl_tilegetter.h"
 #include "incident_singleton.h"
 #include "midgard/encoded.h"
@@ -67,6 +68,24 @@ size_t load_tiles(valhalla::midgard::tar& tar,
 
 namespace valhalla {
 namespace baldr {
+namespace {
+thread_local bool require_motorway_attribution = false;
+}
+RequireMotorwayAttribution::RequireMotorwayAttribution(bool enabled)
+    : previous_(require_motorway_attribution) {
+  require_motorway_attribution |= enabled;
+}
+RequireMotorwayAttribution::~RequireMotorwayAttribution() {
+  require_motorway_attribution = previous_;
+}
+void RequireMotorwayAttribution::check(const graph_tile_ptr& tile) {
+  // Bin-only tiles contain references, not routable edges or transitions.
+  // Resolving any of their references checks the actual graph tile.
+  if (require_motorway_attribution && tile && !tile->header()->has_motorway_attribution() &&
+      (tile->header()->nodecount() != 0 || tile->header()->directededgecount() != 0)) {
+    throw valhalla_exception_t{449};
+  }
+}
 
 tile_gone_error_t::tile_gone_error_t(const std::string& errormessage)
     : std::runtime_error(errormessage) {
@@ -587,6 +606,7 @@ graph_tile_ptr GraphReader::GetGraphTile(const GraphId& graphid) {
   auto base = graphid.tile_base();
   if (const auto& cached = cache_->Get(base)) {
     // LOG_DEBUG("Memory cache hit " + GraphTile::FileSuffix(base));
+    RequireMotorwayAttribution::check(cached);
     return cached;
   }
 
@@ -616,6 +636,7 @@ graph_tile_ptr GraphReader::GetGraphTile(const GraphId& graphid) {
 
     // Keep a copy in the cache and return it
     const size_t size = AVERAGE_MM_TILE_SIZE; // tile.end_offset();  // TODO what size??
+    RequireMotorwayAttribution::check(tile);
     return cache_->Put(base, std::move(tile), size);
   }
 
@@ -665,6 +686,7 @@ graph_tile_ptr GraphReader::GetGraphTile(const GraphId& graphid) {
 
   // Keep a copy in the cache and return it
   const size_t size = tile->header()->end_offset();
+  RequireMotorwayAttribution::check(tile);
   return cache_->Put(base, std::move(tile), size);
 }
 
@@ -872,7 +894,9 @@ GraphId GraphReader::GetShortcut(const GraphId& id) {
 
 // Unpack edges for a given shortcut edge
 std::vector<GraphId> GraphReader::RecoverShortcut(const GraphId& shortcut_id) {
-  return shortcut_recovery_t::get_instance().get(shortcut_id, *this);
+  // The process-wide cached shortcut may have been unpacked on another
+  // graph or before a ban. Restricted calls must read their active tiles.
+  return shortcut_recovery_t::get_instance().get(shortcut_id, *this, require_motorway_attribution);
 }
 
 // Convenience method to get the relative edge density (from the

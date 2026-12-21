@@ -191,6 +191,14 @@ public:
    */
   void set_version(const std::string& version);
 
+  // Positive provenance for the original OSM motorway-link attribution.
+  bool has_motorway_attribution() const {
+    return motorway_attribution_ == 0x56414d4f544f0001ULL;
+  }
+  void set_motorway_attribution(bool present) {
+    motorway_attribution_ = present ? 0x56414d4f544f0001ULL : 0;
+  }
+
   /**
    * Returns the data set Id (latest OSM changeset Id).
    * @return  Returns the data set Id.
@@ -675,7 +683,7 @@ protected:
   // the GraphTileHeader structure and order of data within the structure does not change
   // this should be backwards compatible. Make sure use of bits from spareword* does not
   // exceed 128 bits.
-  uint64_t spareword0_ = 0;
+  uint64_t motorway_attribution_ = 0;
 
   // for road tiles: hashed md5 of the OSM PBFs
   // for transit tiles: so far the same

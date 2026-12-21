@@ -1,3 +1,4 @@
+#include "sif/motorcyclecost.h"
 #include "baldr/attributes_controller.h"
 #include "midgard/logging.h"
 #include "proto/common.pb.h"
@@ -652,6 +653,11 @@ void thor_worker_t::centroid(Api& request) {
 }
 
 void thor_worker_t::route(Api& request) {
+  const auto restrictions = sif::motorway_restrictions(request.options());
+  if (restrictions != request.info().motorway_restrictions_correlated_v1()) {
+    throw valhalla_exception_t{449};
+  }
+  RequireMotorwayAttribution checked_graph(restrictions != 0);
   // time this whole method and save that statistic
   auto _ = measure_scope_time(request);
   path_searches_ = 0;
@@ -679,6 +685,7 @@ void thor_worker_t::route(Api& request) {
   } else {
     path_depart_at(request, costing);
   }
+  request.mutable_info()->set_motorway_restrictions_routed_v1(restrictions);
 }
 
 thor::PathAlgorithm* thor_worker_t::get_path_algorithm(const std::string& routetype,

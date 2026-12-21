@@ -492,6 +492,9 @@ std::pair<uint32_t, uint32_t> AddShortcutEdges(GraphReader& reader,
         // ConnectEdges advances state — Issue 05 length-weighted aggregator.
         {
           graph_tile_ptr next_tile = reader.GetGraphTile(next_edge_id);
+          if (!next_tile->header()->has_motorway_attribution()) {
+            tilebuilder.header_builder().set_motorway_attribution(false);
+          }
           const DirectedEdge* next_de = next_tile->directededge(next_edge_id);
           base_sinuosity.push_back(
               EdgeSinuosity{next_de->length(), edge_sinuosity(next_tile, next_edge_id, next_de)});

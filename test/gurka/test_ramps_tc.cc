@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <tuple>
 
@@ -510,9 +512,58 @@ TEST(LinkReclassification, test_use_refs) {
           expect_failure("I", mid, ban, 171);
         }
       }
-      expect_failure("E", "L", all, 442); // The free motorway link is also excluded.
+      expect_failure("E", "L", all, 442); // free motorway link also excluded.
+      EXPECT_EQ(route("E", "F", all).info().motorway_restrictions_routed_v1(), 1u);
+      EXPECT_EQ(route("E", "F", paid).info().motorway_restrictions_routed_v1(), 2u);
+      EXPECT_EQ(route("E", "F", "").info().motorway_restrictions_routed_v1(), 0u); // The free motorway link is also excluded.
     }
   }
+
+  // Mix an unmarked tile into a freshly built graph. The selected engine
+  // must refuse even with marked neighbors, and unrestricted routing must
+  // still run on the same actor/reader and its warmed cache.
+  const std::string mixed_dir = "test/data/gurka_ramps_use_refs_mixed";
+  std::filesystem::remove_all(mixed_dir);
+  std::filesystem::copy(map.config.get<std::string>("mjolnir.tile_dir"), mixed_dir,
+                        std::filesystem::copy_options::recursive);
+  const auto [used_id, ignored] = gurka::findEdgeByNodes(graph_reader, layout, "E", "F");
+  ASSERT_TRUE(used_id.is_valid());
+  const auto mixed_tile = std::filesystem::path(mixed_dir) /
+                          baldr::GraphTile::FileSuffix(used_id.tile_base());
+  {
+    std::fstream bytes(mixed_tile, std::ios::in | std::ios::out | std::ios::binary);
+    ASSERT_TRUE(bytes.good());
+    auto header = *graph_reader.GetGraphTile(used_id)->header();
+    ASSERT_TRUE(header.has_motorway_attribution());
+    header.set_motorway_attribution(false);
+    bytes.write(reinterpret_cast<const char*>(&header), sizeof(header));
+    ASSERT_TRUE(bytes.good());
+  }
+  auto mixed = map;
+  mixed.config.put("mjolnir.tile_dir", mixed_dir);
+  auto reader = std::make_shared<baldr::GraphReader>(mixed.config.get_child("mjolnir"));
+  for (const std::string costing : {"motorcycle", "motorcycle_curvy"}) {
+    gurka::assert::raw::expect_path(
+        gurka::do_action(Options::route, mixed, {"E", "F"}, costing, {}, reader), {"M2/EFG"});
+    for (const std::string ban : {"exclude_motorways", "exclude_paid_motorways"}) {
+      std::ostringstream wire;
+      wire << R"({"locations":[)";
+      for (const std::string name : {"E", "F"}) {
+        const auto& ll = mixed.nodes.at(name);
+        wire << (name == "E" ? "" : ",") << R"({"lat":)" << ll.lat() << R"(,"lon":)"
+             << ll.lng() << '}';
+      }
+      wire << R"(],"costing":")" << costing << R"(","costing_options":{")" << costing
+           << R"(":{")" << ban << R"(":true}}})";
+      try {
+        gurka::do_action(Options::route, mixed, wire.str(), reader);
+        ADD_FAILURE() << "Restricted route accepted an unmarked tile";
+      } catch (const valhalla_exception_t& e) {
+        EXPECT_EQ(e.code, 449);
+      }
+    }
+  }
+
 }
 TEST(LinkReclassification, test_use_dest_refs) {
   // Check that linkreclassification algorithm takes into account 'destination:ref' tag

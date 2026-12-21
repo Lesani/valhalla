@@ -564,6 +564,8 @@ void BuildTileSet(const std::string& ways_file,
       // What actually writes the tile
       GraphId tile_id = tile.first.tile_base();
       GraphTileBuilder graphtile(tile_dir, tile_id, false);
+      // Built from parsed OSM ways, not copied from an existing graph.
+      graphtile.header_builder().set_motorway_attribution(osmdata.motorway_attribution);
 
       // Vamoto: no per-build stamps in the tile header. The creation date (days
       // since the pivot, i.e. the build DAY), dataset_id (the highest changeset

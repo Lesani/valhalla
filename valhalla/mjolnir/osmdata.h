@@ -148,6 +148,9 @@ struct OSMData {
   ConditionalSpeedLimitsMultiMap conditional_speeds;
 
   bool initialized = false;
+  // In-memory provenance only. Resuming from older intermediate files
+  // cannot establish which way parser/transform generated them.
+  bool motorway_attribution = false;
 };
 
 } // namespace mjolnir

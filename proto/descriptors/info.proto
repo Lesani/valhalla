@@ -31,5 +31,7 @@ message Info {
   repeated Statistic statistics = 1;      // stats that we collect during request processing
   repeated CodedDescription errors = 2;   // errors that occurred during request processing
   repeated CodedDescription warnings = 3; // warnings that occurred during request processing
+  uint32 motorway_restrictions_correlated_v1 = 5;
+  uint32 motorway_restrictions_routed_v1 = 6;
   bool is_service = 4;                    // was this a service request/response rather than a direct call to the library
 }

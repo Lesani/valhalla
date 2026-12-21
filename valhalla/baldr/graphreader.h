@@ -23,6 +23,20 @@ struct tar;
 
 namespace baldr {
 
+// Checked by the active reader (including cached tiles), only for the
+// duration of a restricted match or search. Concurrent requests are isolated.
+class RequireMotorwayAttribution {
+public:
+  explicit RequireMotorwayAttribution(bool enabled);
+  ~RequireMotorwayAttribution();
+  RequireMotorwayAttribution(const RequireMotorwayAttribution&) = delete;
+  RequireMotorwayAttribution& operator=(const RequireMotorwayAttribution&) = delete;
+  static void check(const graph_tile_ptr& tile);
+
+private:
+  bool previous_;
+};
+
 struct tile_gone_error_t : public std::runtime_error {
   explicit tile_gone_error_t(const std::string& errormessage);
   tile_gone_error_t(std::string prefix, baldr::GraphId edgeid);
@@ -484,7 +498,12 @@ public:
    * @return graph_tile_ptr& reference to the tile parameter
    */
   graph_tile_ptr& GetGraphTile(const GraphId& graphid, graph_tile_ptr& tile) {
-    return !tile || tile->id() != graphid.tile_base() ? tile = GetGraphTile(graphid) : tile;
+    if (!tile || tile->id() != graphid.tile_base()) {
+      tile = GetGraphTile(graphid);
+    } else {
+      RequireMotorwayAttribution::check(tile);
+    }
+    return tile;
   }
 
   /**

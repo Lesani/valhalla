@@ -228,7 +228,10 @@ public:
    * @return the list of superseded edges
    */
   std::vector<valhalla::baldr::GraphId> get(const valhalla::baldr::GraphId& shortcut_id,
-                                            valhalla::baldr::GraphReader& reader) const {
+                                            valhalla::baldr::GraphReader& reader,
+                                           bool bypass_cache = false) const {
+    if (bypass_cache)
+      return recover_shortcut(reader, shortcut_id);
     // in the case that we didnt fill the cache we fallback to recovering on the fly
     auto itr = shortcuts.find(shortcut_id);
     if (itr == shortcuts.cend())

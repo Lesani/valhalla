@@ -1,3 +1,4 @@
+#include "sif/motorcyclecost.h"
 #include "baldr/graphreader.h"
 #include "baldr/tilehierarchy.h"
 #include "loki/reach.h"
@@ -284,6 +285,10 @@ void loki_worker_t::init_route(Api& request) {
 }
 
 void loki_worker_t::route(Api& request) {
+  const auto restrictions = sif::motorway_restrictions(request.options());
+  RequireMotorwayAttribution checked_graph(restrictions != 0);
+  request.mutable_info()->set_motorway_restrictions_correlated_v1(restrictions);
+  request.mutable_info()->clear_motorway_restrictions_routed_v1();
   // time this whole method and save that statistic
   auto _ = measure_scope_time(request);
 

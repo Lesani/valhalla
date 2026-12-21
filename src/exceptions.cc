@@ -122,6 +122,7 @@ const std::unordered_map<unsigned, valhalla::valhalla_exception_t> error_codes{
     {446, {446, "Remote tar file has changed, service is unavailable", 500, HTTP_500, OSRM_SERVER_ERROR, "remote_tar_changed"}},
     {447, {447, "Search label budget exhausted before a path was proven", 400, HTTP_400, OSRM_NO_ROUTE, "search_budget_exhausted"}},
     {448, {448, "Search ran out of memory", 503, HTTP_503, OSRM_SERVER_ERROR, "search_allocation_failure"}},
+    {449, {449, "Motorway exclusions need updated routing maps and engine", 400, HTTP_400, OSRM_NO_ROUTE, "motorway_restrictions_unavailable"}},
     {499, {499, "Unknown", 500, HTTP_500, OSRM_INVALID_URL, "unknown"}},
     {503, {503, "Leg count mismatch", 400, HTTP_400, OSRM_INVALID_URL, "wrong_number_of_legs"}},
     {504, {504, "This service does not support GeoTIFF serialization.", 400, HTTP_400, OSRM_INVALID_VALUE, "unknown"}},
