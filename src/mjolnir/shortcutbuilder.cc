@@ -105,12 +105,14 @@ bool EdgesMatch(const graph_tile_ptr& tile, const DirectedEdge* edge1, const Dir
     return false;
   }
 
-  // classification, link, use, and attributes must also match.
+  // Classification, link, use, and other attributes must match.
+  // In particular, do not contract across motorway-link or toll boundaries.
   // NOTE: might want "better" bridge attribution. Seems most overpasses
   // get marked as a bridge and lead to less shortcuts - so we don't consider
   // bridge and tunnel here
   if (edge1->classification() != edge2->classification() || edge1->link() != edge2->link() ||
-      edge1->use() != edge2->use() || edge1->toll() != edge2->toll() ||
+      edge1->motorway_link() != edge2->motorway_link() || edge1->use() != edge2->use() ||
+      edge1->toll() != edge2->toll() ||
       edge1->destonly() != edge2->destonly() || edge1->destonly_hgv() != edge2->destonly_hgv() ||
       edge1->unpaved() != edge2->unpaved() || edge1->surface() != edge2->surface() ||
       edge1->roundabout() != edge2->roundabout()) {

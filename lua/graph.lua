@@ -1733,6 +1733,7 @@ function filter_tags_generic(kv)
     highway_type = kv["construction"]
   end
 
+  kv["motorway_link"] = (kv["highway"] == "motorway_link") and "true" or nil
   if highway_type and string.find(highway_type, "_link") then --*_link
      kv["link"] = "true"  --do we need to add more?  turnlane?
      kv["link_type"] = kv["link_type"]
@@ -1795,25 +1796,19 @@ function filter_tags_generic(kv)
         kv["ref"] = kv["unsigned_ref"]
   end
 
-  -- Keep exact total lanes=1 separately from the normalized per-direction count.
-  kv["single_lane"] = (kv["lanes"] == "1") and "true" or nil
+  -- Check each provided count before discarding out-of-range values for the graph.
+  local forward_lanes = tonumber(numeric_prefix(kv["lanes:forward"],false))
+  local backward_lanes = tonumber(numeric_prefix(kv["lanes:backward"],false))
+  kv["single_lane"] = (kv["lanes"] == "1" and
+      (forward_lanes or 0) + (backward_lanes or 0) <= 1) and "true" or nil
   lane_count = tonumber(numeric_prefix(kv["lanes"],false))
   if lane_count and lane_count > 15 then
     lane_count = nil
   end
   kv["lanes"] = lane_count
 
-  lane_count = tonumber(numeric_prefix(kv["lanes:forward"],false))
-  if lane_count and lane_count > 15 then
-    lane_count = nil
-  end
-  kv["forward_lanes"] = lane_count
-
-  lane_count = tonumber(numeric_prefix(kv["lanes:backward"],false))
-  if lane_count and lane_count > 15 then
-    lane_count = nil
-  end
-  kv["backward_lanes"] = lane_count
+  kv["forward_lanes"] = (forward_lanes and forward_lanes <= 15) and forward_lanes or nil
+  kv["backward_lanes"] = (backward_lanes and backward_lanes <= 15) and backward_lanes or nil
 
   kv["bridge"] = bridge[kv["bridge"]] or "false"
 

@@ -411,6 +411,14 @@ public:
    */
   void set_stop_sign(const bool sign);
 
+  // Original highway=motorway_link, independent of the final road class and use.
+  bool motorway_link() const {
+    return motorway_link_;
+  }
+  void set_motorway_link(bool motorway_link) {
+    motorway_link_ = motorway_link;
+  }
+
   // Explicit total lanes=1 on a two-way road; directional lanecount is not evidence.
   bool bidirectional_single_lane() const {
     return bidirectional_single_lane_;
@@ -1276,7 +1284,8 @@ protected:
   uint64_t indoor_ : 1;         // Is this edge indoor
   uint64_t lit_ : 1;            // Is the edge lit?
   uint64_t dest_only_hgv_ : 1;  // destonly for HGV specifically
-  uint64_t spare4_ : 3;
+  uint64_t motorway_link_ : 1; // Former zeroed spare bit; no change to tile layout.
+  uint64_t spare4_ : 2;
 
   // 5th 8-byte word
   uint64_t turntype_ : 24;      // Turn type (see graphconstants.h)

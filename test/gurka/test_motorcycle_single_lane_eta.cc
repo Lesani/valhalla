@@ -23,6 +23,14 @@ K---------L
 M---------N
 
 O---------P
+
+Q---------R
+
+S---------T
+
+U---------V
+
+W---------X
 )", 100);
 
 const gurka::ways ways = {
@@ -35,6 +43,11 @@ const gurka::ways ways = {
     {"MN", {{"highway", "tertiary"}, {"lanes", "1;2"}, {"maxspeed", "97"}}},
     {"OP", {{"highway", "tertiary"}, {"lanes", "1"}, {"surface", "gravel"},
             {"maxspeed", "97"}}},
+    {"QR", {{"highway", "tertiary"}, {"lanes", "1"}, {"lanes:forward", "2"}, {"maxspeed", "97"}}},
+    {"ST", {{"highway", "tertiary"}, {"lanes", "1"}, {"lanes:backward", "2"}, {"maxspeed", "97"}}},
+    {"UV", {{"highway", "tertiary"}, {"lanes", "1"}, {"lanes:forward", "1"},
+            {"lanes:backward", "1"}, {"maxspeed", "97"}}},
+    {"WX", {{"highway", "tertiary"}, {"lanes", "1"}, {"lanes:forward", "16"}, {"maxspeed", "97"}}},
 };
 
 sif::Cost edge_cost(const sif::DynamicCost& costing,
@@ -62,7 +75,10 @@ TEST(MotorcycleSingleLaneEta, AttributionAndElapsedTimeAreIndependentOfRouteWeig
            std::vector<std::tuple<std::string, std::string, bool, int>>{
                {"A", "B", true, 55}, {"B", "A", true, 55}, {"C", "D", false, 97},
                {"E", "F", false, 97}, {"G", "H", false, 97}, {"I", "J", true, 30},
-               {"K", "L", true, 97}, {"M", "N", false, 97}, {"O", "P", true, 97}}) {
+               {"K", "L", true, 97}, {"M", "N", false, 97}, {"O", "P", true, 97},
+               {"Q", "R", false, 97}, {"R", "Q", false, 97}, {"S", "T", false, 97},
+               {"T", "S", false, 97}, {"U", "V", false, 97}, {"V", "U", false, 97},
+               {"W", "X", false, 97}, {"X", "W", false, 97}}) {
         SCOPED_TRACE(from + to);
         const auto [id, ignored] = gurka::findEdgeByNodes(reader, layout, from, to);
         ASSERT_TRUE(id.is_valid());

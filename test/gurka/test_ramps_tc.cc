@@ -1,6 +1,10 @@
+#include "exceptions.h"
 #include "gurka.h"
 
 #include <gtest/gtest.h>
+
+#include <sstream>
+#include <tuple>
 
 #if !defined(VALHALLA_SOURCE_DIR)
 #define VALHALLA_SOURCE_DIR
@@ -401,7 +405,7 @@ TEST(RampsNoReclass, test_tc_infer) {
 
 TEST(LinkReclassification, test_use_refs) {
   // Check that linkreclassification algorithm takes into account 'ref' tag
-  constexpr double gridsize_metres = 10;
+  constexpr double gridsize_metres = 50;
 
   const std::string ascii_map = R"(
   A------------B-------------C-----------D
@@ -421,9 +425,9 @@ TEST(LinkReclassification, test_use_refs) {
       // motorway road M1
       {"ABCD", {{"highway", "motorway"}, {"ref", "M1"}}},
       // trunk road M2
-      {"EFG", {{"highway", "trunk"}, {"ref", "M2"}}},
+      {"EFG", {{"highway", "trunk"}, {"ref", "M2"}, {"toll", "yes"}}},
       // link from M1 to M2
-      {"BJF", {{"highway", "motorway_link"}, {"ref", "M2"}, {"oneway", "yes"}}},
+      {"BJF", {{"highway", "motorway_link"}, {"ref", "M2"}, {"oneway", "yes"}, {"toll", "yes"}}},
       // some tertiary road
       {"IJ", {{"highway", "tertiary"}}},
       // link from M2 to M1
@@ -444,8 +448,72 @@ TEST(LinkReclassification, test_use_refs) {
   // check that ramp classification from M2 to M1 wasn't confused by the tertiary road
   check_edge_classification(graph_reader, layout, "F", "K", baldr::RoadClass::kTrunk);
   check_edge_classification(graph_reader, layout, "K", "C", baldr::RoadClass::kTrunk);
-}
 
+  for (const auto& [from, to, motorway_link, toll] :
+       std::vector<std::tuple<std::string, std::string, bool, bool>>{
+           {"B", "J", true, true}, {"J", "B", true, true}, {"J", "F", true, true},
+           {"F", "J", true, true}, {"F", "K", true, false}, {"E", "F", false, true}}) {
+    SCOPED_TRACE(from + to);
+    const auto [id, ignored] = gurka::findEdgeByNodes(graph_reader, layout, from, to);
+    ASSERT_TRUE(id.is_valid());
+    const auto tile = graph_reader.GetGraphTile(id);
+    const auto* edge = tile->directededge(id);
+    EXPECT_EQ(edge->motorway_link(), motorway_link);
+    EXPECT_EQ(edge->toll(), toll);
+  }
+
+  // Mid-edge points cannot fall back to another road with this search cutoff.
+  map.nodes.emplace("BJ-mid", layout.at("B").PointAlongSegment(layout.at("J")));
+  map.nodes.emplace("JF-mid", layout.at("J").PointAlongSegment(layout.at("F")));
+  for (const std::string costing : {"motorcycle", "motorcycle_curvy"}) {
+    // Untimed (bidirectional), depart-at (forward), arrive-by (reverse).
+    for (const int time_type : {0, 1, 2}) {
+      SCOPED_TRACE(costing + " date_time/type " + std::to_string(time_type));
+      auto route = [&](const std::string& from, const std::string& to, const std::string& ban) {
+        std::ostringstream json;
+        json << R"({"locations":[)";
+        for (const auto* point : {&from, &to}) {
+          const auto& ll = map.nodes.at(*point);
+          json << (point == &from ? "" : ",") << R"({"lat":)" << ll.lat() << R"(,"lon":)"
+               << ll.lng() << R"(,"search_cutoff":10})";
+        }
+        json << R"(],"costing":")" << costing << '"';
+        if (time_type != 0) {
+          json << R"(,"date_time":{"type":)" << time_type << R"(,"value":"2025-07-21T12:00"})";
+        }
+        if (!ban.empty()) {
+          json << R"(,"costing_options":{")" << costing << R"(":{")" << ban << R"(":true}})";
+        }
+        json << '}';
+        return gurka::do_action(Options::route, map, json.str());
+      };
+      auto expect_failure = [&](const std::string& from, const std::string& to,
+                                const std::string& ban, unsigned code) {
+        SCOPED_TRACE(from + " -> " + to + " " + ban);
+        try {
+          route(from, to, ban);
+          ADD_FAILURE() << "Unexpected route";
+        } catch (const valhalla_exception_t& e) {
+          EXPECT_EQ(e.code, code);
+        }
+      };
+      const std::string paid = "exclude_paid_motorways";
+      const std::string all = "exclude_motorways";
+      gurka::assert::raw::expect_path(route("I", "E", ""), {"IJ", "M2/BJF", "M2/EFG"});
+      gurka::assert::raw::expect_path(route("BJ-mid", "JF-mid", ""), {"M2/BJF", "M2/BJF"});
+      gurka::assert::raw::expect_path(route("E", "L", paid), {"M2/EFG", "M2/FKC", "KL"});
+      for (const auto& ban : {paid, all}) {
+        gurka::assert::raw::expect_path(route("E", "F", ban), {"M2/EFG"});
+        expect_failure("I", "E", ban, 442); // Valid snaps; only connection is the paid link.
+        for (const std::string mid : {"BJ-mid", "JF-mid"}) {
+          expect_failure(mid, "E", ban, 171);
+          expect_failure("I", mid, ban, 171);
+        }
+      }
+      expect_failure("E", "L", all, 442); // The free motorway link is also excluded.
+    }
+  }
+}
 TEST(LinkReclassification, test_use_dest_refs) {
   // Check that linkreclassification algorithm takes into account 'destination:ref' tag
   constexpr double gridsize_metres = 10;

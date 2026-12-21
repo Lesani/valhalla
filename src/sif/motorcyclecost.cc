@@ -503,7 +503,7 @@ private:
   // correlation nor a reverse expansion may use an excluded motorway.
   bool MotorwayExcluded(const DirectedEdge* edge) const {
     return (exclude_all_motorways_ || exclude_paid_motorways_) &&
-           edge->classification() == baldr::RoadClass::kMotorway &&
+           (edge->classification() == baldr::RoadClass::kMotorway || edge->motorway_link()) &&
            (exclude_all_motorways_ || edge->toll());
   }
   bool exclude_all_motorways_;

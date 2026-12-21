@@ -80,6 +80,7 @@ DirectedEdgeBuilder::DirectedEdgeBuilder(const OSMWay& way,
   set_bridge(way.bridge());
   set_indoor(way.indoor());
   set_link(way.link());
+  set_motorway_link(way.motorway_link());
   set_hov_type(way.hov_type());
   set_classification(rc);
   set_localedgeidx(localidx);

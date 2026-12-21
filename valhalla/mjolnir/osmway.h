@@ -2277,6 +2277,13 @@ struct OSMWay {
     return tagged_lanes_;
   }
 
+  bool motorway_link() const {
+    return motorway_link_;
+  }
+  void set_motorway_link(bool motorway_link) {
+    motorway_link_ = motorway_link;
+  }
+
   bool single_lane() const {
     return single_lane_;
   }
@@ -2716,7 +2723,7 @@ struct OSMWay {
   uint16_t lit_ : 1;
   uint16_t destination_only_hgv_ : 1;
   uint16_t single_lane_ : 1;
-  uint16_t spare2_ : 1;
+  uint16_t motorway_link_ : 1;
 
   uint16_t nodecount_;
 

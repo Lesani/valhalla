@@ -464,6 +464,7 @@ struct graph_parser {
       way_.set_roundabout(tag_.second == "true" ? true : false);
     };
     tag_handlers_["link"] = [this]() { way_.set_link(tag_.second == "true" ? true : false); };
+    tag_handlers_["motorway_link"] = [this]() { way_.set_motorway_link(tag_.second == "true"); };
     tag_handlers_["ferry"] = [this]() { way_.set_ferry(tag_.second == "true" ? true : false); };
     tag_handlers_["rail"] = [this]() { way_.set_rail(tag_.second == "true" ? true : false); };
     tag_handlers_["duration"] = [this]() {
