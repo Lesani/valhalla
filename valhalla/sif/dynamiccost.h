@@ -1054,6 +1054,44 @@ public:
   void AddUserAvoidEdges(const std::vector<AvoidEdge>& exclude_edges);
 
   /**
+   * Patch 0058: closes an edge for one more search of the same leg. False when
+   * the request avoids it already; only an edge this call added may be opened
+   * again with OpenEdge.
+   */
+  bool CloseEdge(const baldr::GraphId& edgeid) {
+    return user_exclude_edges_.insert({edgeid, 1.0f}).second;
+  }
+  void OpenEdge(const baldr::GraphId& edgeid) {
+    user_exclude_edges_.erase(edgeid);
+  }
+
+  /**
+   * Patch 0058: costs a two-way trunk road like a primary one for one more
+   * search of a leg. OSM maps a town's bypass as `trunk` on a road that is
+   * `primary` before and after it; a profile that stays off big roads then
+   * takes the village instead. One-way (divided) trunk roads keep their cost.
+   */
+  void SetTwoWayTrunkAsPrimary(bool on) {
+    two_way_trunk_as_primary_ = on;
+  }
+  baldr::RoadClass CostedClass(const baldr::DirectedEdge* edge) const {
+    return two_way_trunk_as_primary_ && edge->classification() == baldr::RoadClass::kTrunk &&
+                   (edge->forwardaccess() & access_mask_) && (edge->reverseaccess() & access_mask_)
+               ? baldr::RoadClass::kPrimary
+               : edge->classification();
+  }
+
+  /** Has an earlier leg of this request ridden the edge, either way (patch 0030)? */
+  bool IsReusedEdge(const baldr::GraphId& edgeid) const {
+    return reused_edges_.count(edgeid) != 0;
+  }
+
+  /** Is the edge in the request's preferred set (patch 0019)? False without one. */
+  bool IsPreferredEdge(const baldr::GraphId& edgeid) const {
+    return preferred_factor_ > 1.0f && preferred_edges_.count(edgeid) != 0;
+  }
+
+  /**
    * Check if the edge is in the user-specified avoid list.
    * @param  edgeid  Directed edge Id.
    * @return Returns true if the edge Id is in the user avoid edges set,
@@ -1489,6 +1527,9 @@ protected:
    * @param use_lit value of lit preference in range [0; 1]
    */
   virtual void set_use_lit(float use_lit);
+
+  // Patch 0058, see SetTwoWayTrunkAsPrimary.
+  bool two_way_trunk_as_primary_{false};
 
   // Algorithm pass
   uint32_t pass_;
