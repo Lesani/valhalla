@@ -1081,6 +1081,14 @@ public:
                : edge->classification();
   }
 
+  /**
+   * Patch 0059: does the rider ask for as many bends as there are? Then a way
+   * with a long twisty stretch may lead through a village (see village_detour.h).
+   */
+  virtual bool SeeksBends() const {
+    return false;
+  }
+
   /** Has an earlier leg of this request ridden the edge, either way (patch 0030)? */
   bool IsReusedEdge(const baldr::GraphId& edgeid) const {
     return reused_edges_.count(edgeid) != 0;

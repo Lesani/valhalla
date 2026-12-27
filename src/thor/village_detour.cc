@@ -8,6 +8,7 @@
 #include "sif/scenic_cost_helpers.h"
 
 #include <algorithm>
+#include <cmath>
 #include <exception>
 #include <functional>
 #include <queue>
@@ -48,6 +49,7 @@ struct EdgeFacts {
   bool link = false;
   bool roundabout = false;
   bool village = false;
+  bool town = false; // built-up and slow, village or not: no country road
   bool toll = false;
   bool shortcut = false;
   bool ends_restriction = false;
@@ -75,11 +77,12 @@ EdgeFacts facts_of(const DirectedEdge* edge, const graph_tile_ptr& tile, bool wi
   f.ends_restriction = (edge->end_restriction() & kMotorcycleAccess) != 0;
   f.minor = is_minor_road(edge->classification(), edge->use()) || edge->use() == Use::kTrack;
   f.ferry = edge->use() == Use::kFerry || edge->use() == Use::kRailFerry;
-  if (with_village && !f.link && !f.ferry && f.road_class != baldr::RoadClass::kMotorway &&
-      edge->density() >= kVillageMinDensity) {
-    const uint32_t limit = info.speed_limit();
-    f.village = is_minor_road(edge->classification(), edge->use()) ||
-                (limit > 0 ? limit : edge->speed()) <= kVillageMaxSpeedKph;
+  if (with_village && edge->density() >= kVillageMinDensity) {
+    const uint32_t limit = info.speed_limit() > 0 ? info.speed_limit() : edge->speed();
+    const bool minor = is_minor_road(edge->classification(), edge->use());
+    f.town = minor || limit < kCountryMinSpeedKph;
+    f.village = !f.link && !f.ferry && f.road_class != baldr::RoadClass::kMotorway &&
+                (minor || limit <= kVillageMaxSpeedKph);
   }
   return f;
 }
@@ -208,6 +211,108 @@ std::vector<GraphId> along_road(const GraphId& from,
     }
   }
   return {};
+}
+
+// Degrees a way turns, on points every kStepM along it so that the detail of the
+// drawing does not count.
+class Turning {
+public:
+  void add(const DirectedEdge* edge, const graph_tile_ptr& tile) {
+    auto shape = tile->edgeinfo(edge).shape();
+    if (!edge->forward()) {
+      std::reverse(shape.begin(), shape.end());
+    }
+    for (const auto& p : shape) {
+      if (!has_point_) {
+        sample_ = point_ = p;
+        to_next_ = kStepM;
+        has_point_ = true;
+        continue;
+      }
+      const double d = point_.Distance(p);
+      double at = to_next_; // of the next sample on this piece
+      for (; at <= d; at += kStepM) {
+        // Straight between the two: PointAlongSegment fails on points a few
+        // centimetres apart.
+        const double f = at / d;
+        sample({point_.lng() + (p.lng() - point_.lng()) * f,
+                point_.lat() + (p.lat() - point_.lat()) * f});
+      }
+      to_next_ = at - d;
+      point_ = p;
+    }
+    m_ += static_cast<float>(edge->length());
+  }
+  // The next edge does not follow the last one.
+  void gap() {
+    has_point_ = has_heading_ = false;
+  }
+  float deg_per_km() const {
+    return m_ > 0.0f ? degrees_ / m_ * 1000.0f : 0.0f;
+  }
+
+private:
+  void sample(const midgard::PointLL& next) {
+    const float heading = static_cast<float>(sample_.Heading(next));
+    if (has_heading_) {
+      const float turn = std::fabs(heading - heading_);
+      degrees_ += std::min(turn, 360.0f - turn);
+    }
+    heading_ = heading;
+    has_heading_ = true;
+    sample_ = next;
+  }
+
+  static constexpr double kStepM = 25.0;
+  midgard::PointLL sample_; // the last sample
+  midgard::PointLL point_;  // the last point of the shape
+  double to_next_ = kStepM; // from point_ to the next sample
+  bool has_point_ = false;
+  bool has_heading_ = false;
+  float heading_ = 0.0f;
+  float degrees_ = 0.0f;
+  float m_ = 0.0f;
+};
+
+// Patch 0059: is the country part of the detour path[begin, end) long and
+// clearly more twisty than the road?
+bool twisty_country(const std::vector<GraphId>& road_ids,
+                    const std::vector<PathInfo>& path,
+                    const std::vector<EdgeFacts>& edges,
+                    size_t begin,
+                    size_t end,
+                    GraphReader& reader) {
+  const auto country = [&edges](size_t k) {
+    return !edges[k].village && !edges[k].town && !edges[k].link && edges[k].surface < baldr::Surface::kCompacted;
+  };
+  float country_m = 0.0f;
+  for (size_t k = begin; k < end; ++k) {
+    country_m += country(k) ? edges[k].length : 0.0f;
+  }
+  if (country_m < kTwistyCountryMinM) {
+    return false;
+  }
+  graph_tile_ptr tile;
+  Turning detour;
+  for (size_t k = begin; k < end; ++k) {
+    const auto* edge = country(k) ? reader.directededge(path[k].edgeid, tile) : nullptr;
+    if (edge != nullptr) {
+      detour.add(edge, tile);
+    } else {
+      detour.gap();
+    }
+  }
+  if (detour.deg_per_km() < kTwistyCountryDegPerKm) {
+    return false;
+  }
+  Turning road;
+  for (const auto& id : road_ids) {
+    const auto* edge = reader.directededge(id, tile);
+    if (edge != nullptr) {
+      road.add(edge, tile);
+    }
+  }
+  return detour.deg_per_km() >= kTwistyCountryRatio * road.deg_per_km();
 }
 
 // May `road` replace the detour path[begin, end)?
@@ -392,7 +497,8 @@ bool village_detour_across(const std::vector<PathInfo>& leg,
       road.push_back(facts_of(edge, tile, true));
     }
     if (!ids.empty() &&
-        better_than_detour(ids, road, path, edges, i + 1, j, reader, costing, false, true)) {
+        better_than_detour(ids, road, path, edges, i + 1, j, reader, costing, false, true) &&
+        !(costing.SeeksBends() && twisty_country(ids, path, edges, i + 1, j, reader))) {
       return true;
     }
   }
@@ -430,7 +536,7 @@ VillageDetours remove_village_detours(std::vector<PathInfo>& path,
                                 bool invariant,
                                 bool recost) {
   if (path.size() < 3 && !recost) {
-    return {true, 0, {}};
+    return {true, 0, {}, {}};
   }
   graph_tile_ptr tile;
   std::vector<EdgeFacts> edges;
@@ -486,14 +592,29 @@ VillageDetours remove_village_detours(std::vector<PathInfo>& path,
       }
       return false;
     };
+    const auto keep = [&]() {
+      if (!costing.SeeksBends() || !twisty_country(ids, fixed, edges, i + 1, j, reader)) {
+        return false;
+      }
+      for (size_t k = i + 1; k < j; ++k) {
+        result.kept.push_back(fixed[k].edgeid);
+      }
+      return true;
+    };
     if (!find_road(false) || turns_back()) {
       if (find_road(true)) {
+        if (keep()) {
+          continue;
+        }
         for (size_t k = i + 1; k < j; ++k) {
           if (edges[k].village) {
             result.left.push_back(fixed[k].edgeid);
           }
         }
       }
+      continue;
+    }
+    if (keep()) {
       continue;
     }
     std::vector<PathInfo> stretch;
@@ -551,7 +672,7 @@ VillageDetours remove_village_detours(std::vector<PathInfo>& path,
     if (recosted.back().elapsed_cost.secs >
             kVillageDetourTimeRatio * path.back().elapsed_cost.secs + kVillageDetourTimeSlackS ||
         (time_info.valid && costed(fixed, false).empty() && !costed(path, false).empty())) {
-      return {true, 0, {}};
+      return {true, 0, {}, result.kept};
     }
   }
   path.swap(recosted);

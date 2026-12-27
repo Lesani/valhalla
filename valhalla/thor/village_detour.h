@@ -28,6 +28,15 @@ constexpr float kVillageDetourMinM = 100.0f;
 // The road itself may be this much longer than the detour, plus a fixed slack.
 constexpr float kVillageDetourRoadRatio = 1.5f;
 constexpr float kVillageDetourRoadSlackM = 500.0f;
+// Patch 0059, owner ruling 2026-12-27: a rider who seeks bends (Twisty Hunter)
+// keeps a detour with this much paved country road, when that country road turns
+// at least this many degrees per km and this much more than the road itself.
+constexpr float kTwistyCountryMinM = 2000.0f;
+constexpr float kTwistyCountryDegPerKm = 100.0f;
+constexpr float kTwistyCountryRatio = 1.5f;
+// A slower road in a built-up place is no country road. Density alone does not
+// say so: a 100 km/h road in a settled valley has 2 or 3.
+constexpr uint32_t kCountryMinSpeedKph = 70;
 // Village road: built-up (road density) and at most this speed, or a
 // residential, living or service street there.
 constexpr uint32_t kVillageMaxSpeedKph = 50;
@@ -46,6 +55,9 @@ struct VillageDetours {
   // the route turns back on the road, or may not turn along it there. Only
   // another search can avoid those.
   std::vector<baldr::GraphId> left;
+  // Edges of the detours that stay for their twisty country stretch (patch
+  // 0059). Another search may not lose them.
+  std::vector<baldr::GraphId> kept;
 };
 
 // What a second search must not add to a leg.
@@ -68,7 +80,8 @@ PathTraits path_traits(const std::vector<PathInfo>& path,
  * A stretch stays as it is when the road between the two points cannot be
  * ridden (closed, avoided, restricted), is a motorway or tolled where the
  * detour is not, is rougher, runs through as much village itself, or would
- * drop a preferred trail or ride a road twice.
+ * drop a preferred trail or ride a road twice. It also stays for a rider who
+ * seeks bends when it has a long twisty country stretch (patch 0059).
  *
  * `recost` computes the cost and time of the path again even when nothing
  * changed (the path comes from a search with other costs).

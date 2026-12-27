@@ -1278,7 +1278,7 @@ void thor_worker_t::path_depart_at(Api& api, const std::string& costing) {
                                       recost);
       };
       for (auto& temp_path : temp_paths) {
-        const auto left = on_road(temp_path, false).left;
+        const auto [ok, removed, left, kept] = on_road(temp_path, false);
         // A route that turns back through a village has no stretch to swap:
         // search once more with that village closed and its bypass priced like
         // the rest of the road. A gate keeps its crossing.
@@ -1316,9 +1316,13 @@ void thor_worker_t::path_depart_at(Api& api, const std::string& costing) {
           continue;
         }
         const auto checked = on_road(again.front(), true);
+        const bool keeps_twisty = std::all_of(kept.begin(), kept.end(), [&](const GraphId& id) {
+          return std::any_of(again.front().begin(), again.front().end(),
+                             [&id](const PathInfo& p) { return p.edgeid == id; });
+        });
         const auto was = path_traits(temp_path, *reader, leg_cost);
         const auto is = path_traits(again.front(), *reader, leg_cost);
-        if (checked.ok && checked.left.empty() && is.doubled_back_m <= was.doubled_back_m &&
+        if (checked.ok && checked.left.empty() && keeps_twisty && is.doubled_back_m <= was.doubled_back_m &&
             is.ferry_m <= was.ferry_m && is.toll_m <= was.toll_m &&
             is.motorway_m <= was.motorway_m && is.preferred_m >= was.preferred_m &&
             again.front().back().elapsed_cost.secs <=

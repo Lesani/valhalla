@@ -82,6 +82,7 @@ constexpr ranged_default_t<uint32_t> kMotorcycleSpeedRange{10, baldr::kMaxAssume
 // is carried over from v1 and needs recalibration on the Stage-4 harness.
 constexpr float kDefaultCurvyAlpha = 0.6f;
 constexpr ranged_default_t<float> kCurvyAlphaRange{0.0f, kDefaultCurvyAlpha, 0.95f};
+constexpr float kSeeksBendsAlpha = 0.9f; // patch 0059, see SeeksBends
 constexpr float kDefaultUseScenicTolls = 0.5f;
 constexpr ranged_default_t<float> kUseScenicTollsRange{0.2f, kDefaultUseScenicTolls, 0.7f};
 
@@ -972,6 +973,11 @@ public:
                                  : use_scenic_tolls_;
     // Patch 0026 (F1): the in-city fastest cost sits on the curvy scale.
     city_fastest_scale_ = city_fastest_scale(curvy_alpha_, class_mult_);
+  }
+
+  // Patch 0059: of the shipped profiles only Twisty Hunter (0.95; the next is 0.6).
+  bool SeeksBends() const override {
+    return curvy_alpha_ >= kSeeksBendsAlpha;
   }
 
   Cost EdgeCost(const baldr::DirectedEdge* edge,

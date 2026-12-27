@@ -231,3 +231,72 @@ TEST(VillageDetour, AGateBesideTheRoadIsCrossedOnTheRoad) {
     EXPECT_EQ(out, lookahead == 0 ? kThroughVillage : kRoadOnly) << "lookahead " << lookahead;
   }
 }
+
+namespace {
+
+// The B1 goes straight from B to C. The other way B-E-...-F-C has the village
+// E-F and then more than 2 km of country road, in bends or straight.
+const std::string kTwistyMap = R"(
+A--B--------------------------C--D
+   |      1   3   5   7       |
+   |     / \ / \ / \ / \      |
+   E----F   2   4   6   8-----H
+)";
+const std::string kStraightMap = R"(
+A--B---------------------------------C--D
+   |                                 |
+   |                                 |
+   E----F--1--2--3--4--5--6--7--8----H
+)";
+
+gurka::map country_map(const std::string& art,
+                       const std::string& name,
+                       uint32_t village = 4,
+                       const std::string& country_speed = "100") {
+  const gurka::ways w = {
+      {"AB", {{"highway", "primary"}, {"ref", "B1"}, {"maxspeed", "100"}}},
+      {"BC", {{"highway", "trunk"}, {"ref", "B1"}, {"maxspeed", "60"}}},
+      {"CD", {{"highway", "primary"}, {"ref", "B1"}, {"maxspeed", "100"}}},
+      {"BE", {{"highway", "secondary"}, {"ref", "L2"}, {"maxspeed", "50"}}},
+      {"EF", {{"highway", "secondary"}, {"ref", "L2"}, {"maxspeed", "50"}}},
+      {"F12345678", {{"highway", "secondary"}, {"ref", "L2"}, {"maxspeed", country_speed}}},
+      {"8H", {{"highway", "secondary"}, {"ref", "L2"}, {"maxspeed", "50"}}},
+      {"HC", {{"highway", "secondary"}, {"ref", "L2"}, {"maxspeed", "50"}}},
+  };
+  auto map = gurka::buildtiles(gurka::detail::map_to_coordinates(art, 100), w, {}, {},
+                               VALHALLA_BUILD_DIR "test/data/village_detour_" + name);
+  test::customize_edges(map.config, [village](const baldr::GraphId&, baldr::DirectedEdge& e) {
+    e.set_density(e.classification() == baldr::RoadClass::kSecondary ? village : 0);
+  });
+  return map;
+}
+
+bool takes_the_country_road(const gurka::map& map,
+                            const std::string& alpha,
+                            const std::vector<std::string>& stops = {"A", "D"}) {
+  const auto result = gurka::do_action(Options::route, map, stops, "motorcycle_curvy",
+                                       {{"/costing_options/motorcycle_curvy/curvy_alpha", alpha},
+                                        {"/costing_options/motorcycle_curvy/use_highways", "0.0"}});
+  for (const auto& node : result.trip().routes(0).legs(0).node()) {
+    for (const auto& name : node.edge().name()) {
+      if (name.value() == "L2") {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+} // namespace
+
+TEST(VillageDetour, OnlyARiderWhoSeeksBendsKeepsALongTwistyCountryStretch) {
+  const auto twisty = country_map(kTwistyMap, "twisty");
+  EXPECT_TRUE(takes_the_country_road(twisty, "0.95"));
+  EXPECT_TRUE(takes_the_country_road(twisty, "0.95", {"D", "A"}));
+  EXPECT_FALSE(takes_the_country_road(twisty, "0.6"));
+  // A 60 km/h road through a town is no country road.
+  EXPECT_FALSE(takes_the_country_road(country_map(kTwistyMap, "twisty_town", 4, "60"), "0.95"));
+  EXPECT_FALSE(takes_the_country_road(country_map(kStraightMap, "straight"), "0.95"));
+  // The control: without a village that way is the cheaper one.
+  EXPECT_TRUE(takes_the_country_road(country_map(kStraightMap, "straight_open", 0), "0.95"));
+}
