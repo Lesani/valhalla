@@ -13,6 +13,7 @@ set(sources
   timedistancematrix.cc
   triplegbuilder.cc
   unidirectional_astar.cc
+  village_detour.cc
   worker.cc
   centroid.cc
   expansion_action.cc

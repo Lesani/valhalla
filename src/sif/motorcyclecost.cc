@@ -717,7 +717,7 @@ Cost MotorcycleCost::EdgeCost(const baldr::DirectedEdge* edge,
 
   float factor = kDensityFactor[edge->density()] +
                  (city_set ? city_highway_factor_ : highway_factor_) *
-                     kHighwayFactor[static_cast<uint32_t>(edge->classification())] +
+                     kHighwayFactor[static_cast<uint32_t>(CostedClass(edge))] +
                  (city_set ? city_surface_factor_ : surface_factor_) *
                      kSurfaceFactor[static_cast<uint32_t>(edge->surface())];
   factor += SpeedPenalty(edge, tile, time_info, flow_sources, edge_speed);
@@ -1026,7 +1026,7 @@ public:
     // EdgeCost(motorcycle_curvy) >= EdgeCost(motorcycle) on every edge and
     // the A* heuristic calibrated against base costs stays admissible.
     const float sp = straightness_penalty(curve_byte, curvy_alpha_);
-    const float cm = class_multiplier(edge->classification(), edge->use(),
+    const float cm = class_multiplier(CostedClass(edge), edge->use(),
                                       city_set ? city_class_mult_ : class_mult_);
     const float tm = toll_multiplier(edge->toll(), edge->classification(),
                                      city_set ? city_use_scenic_tolls_ : use_scenic_tolls_);

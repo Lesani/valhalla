@@ -1,9 +1,11 @@
 #include "sif/motorcyclecost.h"
 #include "baldr/attributes_controller.h"
+#include "baldr/time_info.h"
 #include "midgard/logging.h"
 #include "proto/common.pb.h"
 #include "thor/route_matcher.h"
 #include "thor/triplegbuilder.h"
+#include "thor/village_detour.h"
 #include "thor/worker.h"
 
 #include <algorithm>
@@ -98,6 +100,43 @@ bool intermediate_loc_edge_trimming(
 
   return false;
 }
+
+// Where on `edge_id` the location sits; nothing when it is no candidate of it.
+std::optional<float> percent_along(const valhalla::Location& loc, const GraphId& edge_id) {
+  for (const auto& e : loc.correlation().edges()) {
+    if (e.graph_id() == edge_id) {
+      return e.percent_along();
+    }
+  }
+  return std::nullopt;
+}
+
+// Patch 0058: the costing for one more search with a village closed; back to the
+// request's own when it goes out of scope, an exception included.
+class ClosedVillage {
+public:
+  explicit ClosedVillage(sif::DynamicCost& cost) : cost_(cost) {
+    cost_.SetTwoWayTrunkAsPrimary(true);
+  }
+  ~ClosedVillage() {
+    cost_.SetTwoWayTrunkAsPrimary(false);
+    for (const auto& id : closed_) {
+      cost_.OpenEdge(id);
+    }
+  }
+  ClosedVillage(const ClosedVillage&) = delete;
+  ClosedVillage& operator=(const ClosedVillage&) = delete;
+  void close(const GraphId& id) {
+    closed_.push_back(id); // first: it may throw
+    if (!cost_.CloseEdge(id)) {
+      closed_.pop_back();
+    }
+  }
+
+private:
+  sif::DynamicCost& cost_;
+  std::vector<GraphId> closed_;
+};
 
 inline bool is_through_point(const valhalla::Location& l) {
   return l.type() == valhalla::Location::kThrough || l.type() == valhalla::Location::kBreakThrough;
@@ -1178,22 +1217,24 @@ void thor_worker_t::path_depart_at(Api& api, const std::string& costing) {
         for (const auto& id : added) {
           leg_cost.RemoveReusedEdge(id);
         }
-        if (ahead.empty() || !retraces(leg, ahead.front(), *reader)) {
+        // Patch 0058: a crossing in a village that the road runs past is none.
+        const bool village = !ahead.empty() &&
+                             village_detour_across(leg, ahead.front(), *reader, leg_cost);
+        if (ahead.empty() || (!village && !retraces(leg, ahead.front(), *reader))) {
           clean = true;
           break;
         }
+        const auto dropped = [&arrival](const auto& e) { return e.graph_id() == arrival; };
         // Patch 0052: another crossing must remain, by edge id. Counting the
         // candidates is not enough: the relaxed pass used to add a fallback
         // crossing twice, and dropping the arrival then emptied the gate.
         const bool another_crossing =
-            std::any_of(destination->correlation().edges().begin(),
-                        destination->correlation().edges().end(),
-                        [&arrival](const auto& e) { return e.graph_id() != arrival; });
+            !std::all_of(destination->correlation().edges().begin(),
+                         destination->correlation().edges().end(), dropped);
         if (tries == leg_cost.gate_lookahead() || !another_crossing) {
           break;
         }
-        remove_path_edges(*destination,
-                          [&arrival](const auto& e) { return e.graph_id() == arrival; });
+        remove_path_edges(*destination, dropped);
         path_algorithm = this->get_path_algorithm(costing, *origin, *destination, api);
         path_algorithm->Clear();
         hierarchy_limits.apply(path_algorithm == &bidir_astar, *destination);
@@ -1222,6 +1263,84 @@ void thor_worker_t::path_depart_at(Api& api, const std::string& costing) {
       }
     }
     leg_cost.SetGateBackEdges({});
+
+    // Patch 0058 (#230): no leg leaves a road just for a village beside it.
+    if ((costing == "motorcycle" || costing == "motorcycle_curvy") && !costing_options.shortest()) {
+      const auto on_road = [&](std::vector<PathInfo>& leg, bool recost) {
+        const auto source_pct = percent_along(*origin, leg.front().edgeid);
+        const auto target_pct = percent_along(*destination, leg.back().edgeid);
+        if (!source_pct || !target_pct) {
+          return VillageDetours{};
+        }
+        return remove_village_detours(leg, *reader, leg_cost, *source_pct, *target_pct,
+                                      TimeInfo::make(*origin, *reader),
+                                      options.date_time_type() == valhalla::Options::invariant,
+                                      recost);
+      };
+      for (auto& temp_path : temp_paths) {
+        const auto left = on_road(temp_path, false).left;
+        // A route that turns back through a village has no stretch to swap:
+        // search once more with that village closed and its bypass priced like
+        // the rest of the road. A gate keeps its crossing.
+        if (left.empty() || temp_paths.size() > 1 || destination->has_gate_heading_case()) {
+          continue;
+        }
+        // One search under the leg's own limits and nothing relaxed: when it
+        // finds nothing the first path stays, so no warning or error leaves here.
+        std::vector<std::vector<PathInfo>> again;
+        {
+          ClosedVillage closed(leg_cost);
+          for (const auto& id : left) {
+            for (const auto& e : {id, reader->GetOpposingEdgeId(id)}) {
+              if (e.is_valid() && !percent_along(*origin, e) && !percent_along(*destination, e)) {
+                closed.close(e);
+              }
+            }
+          }
+          valhalla::Location from = *origin;
+          valhalla::Location to = *destination;
+          path_algorithm->Clear();
+          hierarchy_limits.apply(path_algorithm == &bidir_astar, *destination);
+          leg_cost.set_pass(0);
+          leg_cost.set_allow_destination_only(path_algorithm != &bidir_astar);
+          leg_cost.set_allow_conditional_destination(false);
+          ++path_searches_;
+          try {
+            again = path_algorithm->GetBestPath(from, to, *reader, mode_costing, mode, options);
+          } catch (const std::bad_alloc&) { throw valhalla_exception_t{448}; }
+          if (path_algorithm->search_budget_exhausted()) {
+            again.clear();
+          }
+        }
+        if (again.size() != 1 || again.front().empty()) {
+          continue;
+        }
+        const auto checked = on_road(again.front(), true);
+        const auto was = path_traits(temp_path, *reader, leg_cost);
+        const auto is = path_traits(again.front(), *reader, leg_cost);
+        if (checked.ok && checked.left.empty() && is.doubled_back_m <= was.doubled_back_m &&
+            is.ferry_m <= was.ferry_m && is.toll_m <= was.toll_m &&
+            is.motorway_m <= was.motorway_m && is.preferred_m >= was.preferred_m &&
+            again.front().back().elapsed_cost.secs <=
+                kVillageDetourTimeRatio * temp_path.back().elapsed_cost.secs +
+                    kVillageDetourTimeSlackS) {
+          temp_path.swap(again.front());
+        }
+      }
+      // Two alternates may be the same road now.
+      const auto same = [](const std::vector<PathInfo>& a, const std::vector<PathInfo>& b) {
+        return std::equal(a.begin(), a.end(), b.begin(), b.end(),
+                          [](const auto& x, const auto& y) { return x.edgeid == y.edgeid; });
+      };
+      for (size_t k = 1; k < temp_paths.size();) {
+        const auto at = temp_paths.begin() + static_cast<std::ptrdiff_t>(k);
+        if (std::any_of(temp_paths.begin(), at, [&](const auto& p) { return same(p, *at); })) {
+          temp_paths.erase(at);
+        } else {
+          ++k;
+        }
+      }
+    }
 
     for (auto& temp_path : temp_paths) {
 
